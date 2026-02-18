@@ -1,236 +1,260 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, Play } from 'lucide-react';
 import Image, { StaticImageData } from 'next/image';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 
 import RocaImage1 from '../assets/images/Roca1.webp';
 import RocaImage2 from '../assets/images/Roca2.webp';
 import RocaImage3 from '../assets/images/Roca3.webp';
 import RocaImage4 from '../assets/images/Roca4.webp';
-import { useTheme } from '../contexts/ThemeContext';
 import { siteInfo } from '../data/siteData';
 
+interface SlideData {
+  src: StaticImageData;
+  alt: string;
+}
+
+const slides: SlideData[] = [
+  { src: RocaImage1, alt: 'Vista panorâmica do Sítio Recanto dos Amigos' },
+  { src: RocaImage2, alt: 'Área verde e natureza exuberante do sítio' },
+  { src: RocaImage3, alt: 'Espaço de lazer e convivência ao ar livre' },
+  { src: RocaImage4, alt: 'Paisagem natural e tranquilidade do recanto' },
+];
+
+const SLIDE_DURATION = 7000; // 7 seconds per slide
+
 const HeroSection: React.FC = () => {
-  const [currentSlide, setCurrentSlide] = useState<number>(0);
-  const { theme } = useTheme();
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  // Array de imagens para o carrossel
-  const heroImages: StaticImageData[] = [
-    RocaImage1,
-    RocaImage2,
-    RocaImage3,
-    RocaImage4,
-  ];
+  const progressRef = useRef<HTMLDivElement>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const touchStartRef = useRef<number>(0);
 
-  // Auto-play do carrossel
+  const nextSlide = useCallback(() => {
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
+  }, []);
+
+  const goToSlide = useCallback((index: number) => {
+    setCurrentSlide(index);
+  }, []);
+
+  // Auto-advance with pause support
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % heroImages.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [heroImages.length]);
+    if (isPaused) {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      return;
+    }
 
-  const scrollToContact = () => {
-    const element = document.getElementById('contact');
+    intervalRef.current = setInterval(nextSlide, SLIDE_DURATION);
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [isPaused, nextSlide, currentSlide]);
+
+  // Touch/swipe support
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (e.touches[0]) {
+      touchStartRef.current = e.touches[0].clientX;
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      const touch = e.changedTouches[0];
+      if (!touch) {
+        return;
+      }
+      const touchEnd = touch.clientX;
+      const diff = touchStartRef.current - touchEnd;
+
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) {
+          // Swipe left → next
+          setCurrentSlide((prev) => (prev + 1) % slides.length);
+        } else {
+          // Swipe right → prev
+          setCurrentSlide(
+            (prev) => (prev - 1 + slides.length) % slides.length
+          );
+        }
+      }
+    },
+    []
+  );
+
+  const scrollToSection = useCallback((sectionId: string) => {
+    const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
-  };
-
-  const scrollToGallery = () => {
-    const element = document.getElementById('gallery');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  }, []);
 
   return (
-    <section id="home" className="relative h-screen overflow-hidden">
-      {/* Background Carousel */}
-      <div className="absolute inset-0">
-        {heroImages.map((image, index) => (
-          <motion.div
-            key={index}
-            className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{
-              opacity: index === currentSlide ? 1 : 0,
-              scale: index === currentSlide ? 1.05 : 1,
-            }}
-            transition={{ duration: 1.5 }}
-          >
+    <div
+      className="relative h-screen min-h-[600px] max-h-[1200px] overflow-hidden"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* Background slides with Ken Burns effect */}
+      <AnimatePresence mode="sync">
+        <motion.div
+          key={currentSlide}
+          initial={{ opacity: 0, scale: 1.1 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{
+            opacity: { duration: 1.5, ease: 'easeInOut' },
+            scale: {
+              duration: SLIDE_DURATION / 1000 + 1.5,
+              ease: 'linear',
+            },
+          }}
+          className="absolute inset-0"
+        >
+          {slides[currentSlide] && (
             <Image
-              src={image}
-              alt={`Imagem ${index + 1} do Sítio Recanto dos Amigos`}
+              src={slides[currentSlide].src}
+              alt={slides[currentSlide].alt}
               fill
+              priority={currentSlide === 0}
               className="object-cover"
-              priority={index === 0}
-              quality={100}
+              sizes="100vw"
+              quality={85}
             />
-          </motion.div>
-        ))}{' '}
-        {/* Overlay Gradient */}
-        <div
-          className={`absolute inset-0 z-10 ${
-            theme === 'dark'
-              ? 'bg-gradient-to-b from-black/70 via-black/50 to-black/80'
-              : 'bg-gradient-to-b from-black/50 via-black/30 to-black/60'
-          }`}
-        />
-      </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Gradient overlays */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/60 z-10" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent z-10" />
 
       {/* Content */}
-      <div className="relative z-20 h-full flex items-center justify-center">
-        <div className="container mx-auto px-4 text-center text-white">
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.2 }}
-            className="max-w-4xl mx-auto"
-          >
+      <div className="relative z-20 h-full flex items-center">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
             {/* Badge */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.5 }}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6 backdrop-blur-sm ${
-                theme === 'dark'
-                  ? 'bg-green-500/90 text-white'
-                  : 'bg-green-600/90 text-white'
-              }`}
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-600/20 border border-green-400/30 backdrop-blur-sm mb-6"
             >
-              <span className="w-2 h-2 bg-white rounded-full animate-pulse"></span>
-              Disponível para Reservas
+              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              <span className="text-green-200 text-sm font-medium">
+                Seu refúgio na natureza
+              </span>
             </motion.div>
 
-            {/* Main Title */}
+            {/* Title */}
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.3 }}
-              className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight"
+              transition={{ duration: 0.8, delay: 0.5 }}
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight mb-6"
             >
-              {siteInfo.name}
+              {siteInfo.name.split(' ').slice(0, -1).join(' ')}{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-300 to-emerald-400">
+                {siteInfo.name.split(' ').slice(-1)}
+              </span>
             </motion.h1>
-
-            {/* Subtitle */}
-            <motion.p
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.4 }}
-              className={`text-xl md:text-2xl mb-8 max-w-2xl mx-auto ${
-                theme === 'dark' ? 'text-gray-100' : 'text-gray-200'
-              }`}
-            >
-              Natureza, Lazer e Paz com Preço Justo
-            </motion.p>
 
             {/* Description */}
             <motion.p
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className={`text-lg mb-10 max-w-xl mx-auto ${
-                theme === 'dark' ? 'text-gray-200' : 'text-gray-300'
-              }`}
+              transition={{ duration: 0.8, delay: 0.7 }}
+              className="text-lg sm:text-xl text-gray-200 mb-8 max-w-2xl leading-relaxed"
             >
               {siteInfo.description}
             </motion.p>
 
-            {/* Action Buttons */}
+            {/* CTA Buttons */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.6 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center items-center"
+              transition={{ duration: 0.8, delay: 0.9 }}
+              className="flex flex-col sm:flex-row gap-4"
             >
-              <motion.button
-                whileHover={{
-                  scale: 1.05,
-                  boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
-                }}
-                whileTap={{ scale: 0.95 }}
-                onClick={scrollToContact}
-                className={`px-4 sm:px-8 py-3 sm:py-4 rounded-full font-semibold text-sm sm:text-lg shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2 ${
-                  theme === 'dark'
-                    ? 'bg-gradient-to-r from-green-500 to-green-600 text-white'
-                    : 'bg-gradient-to-r from-green-600 to-green-700 text-white'
-                }`}
+              <button
+                onClick={() => scrollToSection('contact')}
+                className="group flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-lg shadow-green-500/25 hover:shadow-xl hover:shadow-green-500/30 transition-all duration-300"
               >
-                Verificar Disponibilidade
-                <ChevronRight size={16} className="sm:w-5 sm:h-5" />
-              </motion.button>
-
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={scrollToGallery}
-                className={`backdrop-blur-sm text-white px-4 sm:px-8 py-3 sm:py-4 rounded-full font-semibold text-sm sm:text-lg border-2 transition-all duration-300 flex items-center gap-2 ${
-                  theme === 'dark'
-                    ? 'bg-white/25 border-white/40 hover:bg-white/35'
-                    : 'bg-white/20 border-white/30 hover:bg-white/30'
-                }`}
+                <Play className="w-5 h-5" />
+                Reservar Agora
+                <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+              <button
+                onClick={() => scrollToSection('about')}
+                className="flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white px-8 py-4 rounded-full font-semibold text-lg backdrop-blur-sm transition-all duration-300"
               >
-                <Play size={16} className="sm:w-5 sm:h-5" />
-                Ver Fotos
-              </motion.button>
+                Conhecer o Sítio
+              </button>
             </motion.div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
-      {/* Scroll Indicator */}
+      {/* Progress bar indicators */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3">
+        {slides.map((slide, index) => (
+          <button
+            key={index}
+            onClick={() => goToSlide(index)}
+            aria-label={`Ir para slide ${index + 1}: ${slide.alt}`}
+            className="group relative"
+          >
+            <div
+              className={`h-1 rounded-full transition-all duration-300 ${
+                index === currentSlide
+                  ? 'w-12 bg-white/30'
+                  : 'w-6 bg-white/20 hover:bg-white/40'
+              }`}
+            >
+              {index === currentSlide && (
+                <motion.div
+                  ref={index === currentSlide ? progressRef : undefined}
+                  className="h-full rounded-full bg-white"
+                  initial={{ width: '0%' }}
+                  animate={{ width: isPaused ? undefined : '100%' }}
+                  transition={{
+                    duration: SLIDE_DURATION / 1000,
+                    ease: 'linear',
+                  }}
+                  key={`progress-${currentSlide}`}
+                />
+              )}
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* Scroll indicator */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 1 }}
-        className={`absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 ${
-          theme === 'dark' ? 'text-gray-100' : 'text-white'
-        }`}
+        transition={{ delay: 2, duration: 1 }}
+        className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30"
       >
         <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="flex flex-col items-center gap-2"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          className="w-6 h-10 rounded-full border-2 border-white/40 flex items-start justify-center pt-2"
         >
-          <span className="text-sm font-medium">Role para descobrir</span>{' '}
-          <div
-            className={`w-6 h-10 border-2 rounded-full flex justify-center ${
-              theme === 'dark' ? 'border-gray-100/50' : 'border-white/50'
-            }`}
-          >
-            <motion.div
-              animate={{ y: [0, 12, 0] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className={`w-1 h-3 rounded-full mt-2 ${
-                theme === 'dark' ? 'bg-gray-100' : 'bg-white'
-              }`}
-            />
-          </div>
+          <motion.div className="w-1.5 h-1.5 rounded-full bg-white/60" />
         </motion.div>
       </motion.div>
-
-      {/* Carousel Indicators */}
-      <div className="absolute bottom-8 right-8 flex gap-2 z-20">
-        {heroImages.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            className={`w-3 h-3 rounded-full transition-all duration-300 ${
-              index === currentSlide
-                ? `${theme === 'dark' ? 'bg-gray-100' : 'bg-white'} scale-125`
-                : `${
-                    theme === 'dark'
-                      ? 'bg-gray-100/50 hover:bg-gray-100/75'
-                      : 'bg-white/50 hover:bg-white/75'
-                  }`
-            }`}
-          />
-        ))}
-      </div>
-    </section>
+    </div>
   );
 };
 

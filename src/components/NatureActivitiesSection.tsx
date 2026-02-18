@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { TreePine, Eye, TentTree, Camera } from 'lucide-react';
+import Image from 'next/image';
 import React from 'react';
 
 import { useTheme } from '../contexts/ThemeContext';
@@ -72,7 +73,7 @@ const NatureActivitiesSection: React.FC = () => {
           >
             <TreePine size={16} />
             Atividades na Natureza
-          </motion.div>{' '}
+          </motion.div>
           <h2
             className={`text-4xl md:text-5xl font-bold mb-6 ${
               theme === 'dark' ? 'text-white' : 'text-gray-900'
@@ -121,13 +122,13 @@ const NatureActivitiesSection: React.FC = () => {
                 }`}
               >
                 {/* Image */}
-                <div className="relative h-48 overflow-hidden">
-                  <motion.img
-                    whileHover={{ scale: 1.1 }}
-                    transition={{ duration: 0.6 }}
-                    src={activity.image.src}
+                <div className="relative h-48 overflow-hidden group-hover:scale-105 transition-transform duration-600">
+                  <Image
+                    src={activity.image}
                     alt={activity.title}
-                    className="w-full h-full object-cover"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 50vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
@@ -139,7 +140,6 @@ const NatureActivitiesSection: React.FC = () => {
 
                 {/* Content */}
                 <div className="p-6">
-                  {' '}
                   <h3
                     className={`text-xl font-bold mb-3 group-hover:text-green-600 transition-colors ${
                       theme === 'dark' ? 'text-white' : 'text-gray-900'
@@ -185,7 +185,6 @@ const NatureActivitiesSection: React.FC = () => {
             }`}
           >
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-center">
-              {' '}
               <motion.div whileHover={{ scale: 1.05 }} className="space-y-2">
                 <div className="text-3xl font-bold text-green-600">5km</div>
                 <div

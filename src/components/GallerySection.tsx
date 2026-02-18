@@ -263,6 +263,7 @@ const GallerySection: React.FC = () => {
                 <button
                   onClick={closeLightbox}
                   className="absolute -top-12 right-0 text-white hover:text-gray-300 transition-colors z-10"
+                  aria-label="Fechar visualização da imagem"
                 >
                   <X size={32} />
                 </button>
@@ -271,6 +272,7 @@ const GallerySection: React.FC = () => {
                 <button
                   onClick={() => navigateImage('prev')}
                   className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 transition-colors bg-black/20 p-2 rounded-full backdrop-blur-sm"
+                  aria-label="Imagem anterior"
                 >
                   <ChevronLeft size={24} />
                 </button>
@@ -278,6 +280,7 @@ const GallerySection: React.FC = () => {
                 <button
                   onClick={() => navigateImage('next')}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 transition-colors bg-black/20 p-2 rounded-full backdrop-blur-sm"
+                  aria-label="Próxima imagem"
                 >
                   <ChevronRight size={24} />
                 </button>

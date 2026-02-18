@@ -251,6 +251,7 @@ const TestimonialsSection: React.FC = () => {
             <button
               key={index}
               onClick={() => goToTestimonial(index)}
+              aria-label={`Ir para avaliação ${index + 1}`}
               className={`transition-all duration-300 ${
                 index === currentTestimonial
                   ? 'w-8 h-3 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full'
@@ -295,7 +296,7 @@ const TestimonialsSection: React.FC = () => {
               onClick={() => goToTestimonial(index)}
             >
               <div className="flex justify-between items-start mb-3">
-                <StarRating rating={testimonial.rating} />{' '}
+                <StarRating rating={testimonial.rating} />
                 <span
                   className={`text-xs ${
                     theme === 'dark' ? 'text-gray-400' : 'text-gray-500'

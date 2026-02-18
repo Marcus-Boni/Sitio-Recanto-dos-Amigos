@@ -74,9 +74,7 @@ export const metadata: Metadata = {
     description:
       'Ambiente familiar, contato com a natureza, acomodações confortáveis e preço justo no interior de Guarapari, ES.',
   },
-  verification: {
-    google: 'your-google-site-verification-code',
-  },
+
   alternates: {
     canonical: '/',
   },
@@ -126,6 +124,45 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground transition-colors duration-300`}
       >
         <ThemeProvider>{children}</ThemeProvider>
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'LodgingBusiness',
+              name: 'Sítio Recanto dos Amigos',
+              description:
+                'Seu refúgio perfeito em meio à natureza exuberante de Buenos Aires em Guarapari. Turismo rural, acomodações confortáveis e lazer em família.',
+              url: 'https://sitio-recanto-dos-amigos.vercel.app/',
+              telephone: '(27) 99927-9173',
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress:
+                  'Buenos Aires na Rota da Ferradura, Próximo ao Sitío Riacho da Pedras',
+                addressLocality: 'Guarapari',
+                addressRegion: 'ES',
+                postalCode: '29200-000',
+                addressCountry: 'BR',
+              },
+              geo: {
+                '@type': 'GeoCoordinates',
+                latitude: -20.6176709,
+                longitude: -40.5817736,
+              },
+              sameAs: [
+                'https://www.instagram.com/recan.todosamigos',
+                'https://g.co/kgs/vSM7BFt',
+              ],
+              amenityFeature: [
+                { '@type': 'LocationFeatureSpecification', name: 'Piscina', value: true },
+                { '@type': 'LocationFeatureSpecification', name: 'Churrasqueira', value: true },
+                { '@type': 'LocationFeatureSpecification', name: 'Wi-Fi', value: true },
+                { '@type': 'LocationFeatureSpecification', name: 'Estacionamento', value: true },
+              ],
+            }),
+          }}
+        />
       </body>
     </html>
   );

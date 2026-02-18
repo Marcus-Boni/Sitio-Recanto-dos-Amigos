@@ -46,7 +46,6 @@ const Footer: React.FC = () => {
               viewport={{ once: true }}
               className="lg:col-span-2"
             >
-              {' '}
               <h3
                 className={`text-2xl font-bold mb-4 ${
                   theme === 'dark' ? 'text-gray-100' : 'text-green-100'
@@ -91,7 +90,7 @@ const Footer: React.FC = () => {
                 </a>
               </div>
             </motion.div>
-            {/* Contact Info */}{' '}
+            {/* Contact Info */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -148,7 +147,7 @@ const Footer: React.FC = () => {
                 </div>
               </div>
             </motion.div>
-            {/* Quick Links */}{' '}
+            {/* Quick Links */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -162,33 +161,30 @@ const Footer: React.FC = () => {
               >
                 Navegação
               </h4>
-              <nav className="space-y-2">
+              <nav className="space-y-2" aria-label="Links de navegação do rodapé">
                 {[
-                  'Início',
-                  'Sobre',
-                  'Acomodações',
-                  'Atividades',
-                  'Galeria',
-                  'Avaliações',
-                  'Contato',
+                  { label: 'Início', id: 'home' },
+                  { label: 'Sobre', id: 'about' },
+                  { label: 'Estrutura', id: 'structure' },
+                  { label: 'Atividades', id: 'activities' },
+                  { label: 'Galeria', id: 'gallery' },
+                  { label: 'Avaliações', id: 'testimonials' },
+                  { label: 'Contato', id: 'contact' },
                 ].map((item) => (
                   <a
-                    key={item}
-                    href={`#${item
-                      .toLowerCase()
-                      .replace('ç', 'c')
-                      .replace('õ', 'o')}`}
+                    key={item.id}
+                    href={`#${item.id}`}
                     className={`block text-sm hover:text-white transition-colors duration-300 ${
                       theme === 'dark' ? 'text-gray-300' : 'text-green-200'
                     }`}
                   >
-                    {item}
+                    {item.label}
                   </a>
                 ))}
               </nav>
             </motion.div>
           </div>
-        </div>{' '}
+        </div>
         {/* Bottom Bar */}
         <div
           className={`border-t ${

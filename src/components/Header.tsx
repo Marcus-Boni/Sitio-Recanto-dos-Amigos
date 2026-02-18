@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Leaf } from 'lucide-react';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 import { useTheme } from '@/contexts/ThemeContext';
 
@@ -12,40 +12,79 @@ const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const { isDark } = useTheme();
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Detectar scroll para fazer o header sticky
+  // Detect scroll for sticky header
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Fechar menu ao redimensionar
+  // Close menu on resize
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 768) {
+      if (window.innerWidth >= 1024) {
         setIsMenuOpen(false);
       }
     };
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Scroll suave para as seções
-  const scrollToSection = (sectionId: string) => {
+  // Body scroll lock when mobile menu is open
+  useEffect(() => {
+    if (isMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMenuOpen]);
+
+  // Close menu on click outside
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node;
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(target) &&
+        menuButtonRef.current &&
+        !menuButtonRef.current.contains(target)
+      ) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [isMenuOpen]);
+
+  // Smooth scroll to sections
+  const scrollToSection = useCallback((sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
       setIsMenuOpen(false);
     }
-  };
+  }, []);
 
   const menuItems: Array<{ label: string; id: string }> = [
     { label: 'Home', id: 'home' },
     { label: 'Sobre', id: 'about' },
     { label: 'Estrutura', id: 'structure' },
+    { label: 'Atividades', id: 'activities' },
     { label: 'Fotos', id: 'gallery' },
     { label: 'Avaliações', id: 'testimonials' },
     { label: 'Contato', id: 'contact' },
@@ -61,7 +100,7 @@ const Header: React.FC = () => {
               isDark
                 ? 'bg-gray-900/95 border-gray-700/50'
                 : 'bg-white/95 border-gray-200/50'
-            } shadow-lg border-b`
+            } shadow-lg border-b backdrop-blur-sm`
           : 'bg-transparent'
       }`}
     >
@@ -72,7 +111,16 @@ const Header: React.FC = () => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="flex items-center space-x-3 cursor-pointer select-none"
-            onClick={() => scrollToSection('hero')}
+            onClick={() => scrollToSection('home')}
+            role="button"
+            tabIndex={0}
+            aria-label="Ir para o início"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                scrollToSection('home');
+              }
+            }}
           >
             <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center shadow-lg">
               <Leaf className="w-5 h-5 md:w-6 md:h-6 text-white" />
@@ -103,7 +151,7 @@ const Header: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Menu Desktop */}
+          {/* Desktop Menu */}
           <div className="hidden lg:flex items-center space-x-1 xl:space-x-2">
             {menuItems.map((item) => (
               <motion.button
@@ -138,10 +186,11 @@ const Header: React.FC = () => {
             </div>
           </div>
 
-          {/* Menu Mobile e Tablet */}
+          {/* Mobile & Tablet Menu Toggle */}
           <div className="lg:hidden flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
             <motion.button
+              ref={menuButtonRef}
               whileTap={{ scale: 0.95 }}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className={`p-2 rounded-lg transition-all duration-200 ${
@@ -152,6 +201,7 @@ const Header: React.FC = () => {
                   : 'text-white hover:text-green-200 hover:bg-white/10'
               }`}
               aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={isMenuOpen}
             >
               <AnimatePresence mode="wait">
                 <motion.div
@@ -167,56 +217,73 @@ const Header: React.FC = () => {
             </motion.button>
           </div>
         </div>
-        {/* Menu Mobile Dropdown */}
+
+        {/* Mobile Menu Dropdown */}
         <AnimatePresence>
           {isMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className={`lg:hidden absolute top-full left-4 right-4 mt-2 rounded-xl shadow-2xl border ${
-                isDark
-                  ? 'bg-gray-900/95 border-gray-700'
-                  : 'bg-white/95 border-gray-200'
-              }`}
-            >
-              <div className="py-4">
-                {menuItems.map((item, index) => (
-                  <motion.button
-                    key={item.id}
+            <>
+              {/* Backdrop overlay */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 top-16 bg-black/40 backdrop-blur-sm lg:hidden z-40"
+                onClick={() => setIsMenuOpen(false)}
+                aria-hidden="true"
+              />
+              <motion.div
+                ref={menuRef}
+                initial={{ opacity: 0, y: -20, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -20, scale: 0.95 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                className={`lg:hidden absolute top-full left-4 right-4 mt-2 rounded-xl shadow-2xl border backdrop-blur-md z-50 ${
+                  isDark
+                    ? 'bg-gray-900/98 border-gray-700'
+                    : 'bg-white/98 border-gray-200'
+                }`}
+              >
+                <div className="py-4">
+                  {menuItems.map((item, index) => (
+                    <motion.button
+                      key={item.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.05, duration: 0.2 }}
+                      onClick={() => scrollToSection(item.id)}
+                      className={`block w-full text-left px-6 py-3 font-medium transition-all duration-200 ${
+                        isDark
+                          ? 'text-gray-300 hover:bg-gray-800/70 hover:text-green-400'
+                          : 'text-gray-700 hover:bg-green-50 hover:text-green-600'
+                      }`}
+                    >
+                      {item.label}
+                    </motion.button>
+                  ))}
+
+                  {/* CTA Button Mobile */}
+                  <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05, duration: 0.2 }}
-                    onClick={() => scrollToSection(item.id)}
-                    className={`block w-full text-left px-6 py-3 font-medium transition-all duration-200 ${
-                      isDark
-                        ? 'text-gray-300 hover:bg-gray-800/70 hover:text-green-400'
-                        : 'text-gray-700 hover:bg-green-50 hover:text-green-600'
-                    }`}
+                    transition={{
+                      delay: menuItems.length * 0.05,
+                      duration: 0.2,
+                    }}
+                    className="px-4 pt-2 pb-2"
                   >
-                    {item.label}
-                  </motion.button>
-                ))}
-
-                {/* CTA Button Mobile */}
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: menuItems.length * 0.05, duration: 0.2 }}
-                  className="px-4 pt-2 pb-2"
-                >
-                  <button
-                    onClick={() => scrollToSection('contact')}
-                    className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white py-3 rounded-xl font-semibold shadow-lg transition-all duration-200"
-                  >
-                    Reservar Agora
-                  </button>
-                </motion.div>
-              </div>
-            </motion.div>
+                    <button
+                      onClick={() => scrollToSection('contact')}
+                      className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white py-3 rounded-xl font-semibold shadow-lg transition-all duration-200"
+                    >
+                      Reservar Agora
+                    </button>
+                  </motion.div>
+                </div>
+              </motion.div>
+            </>
           )}
-        </AnimatePresence>{' '}
+        </AnimatePresence>
       </nav>
     </motion.header>
   );
