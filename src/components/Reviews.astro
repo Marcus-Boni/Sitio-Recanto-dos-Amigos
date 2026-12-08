@@ -1,0 +1,134 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import { reviews, site } from '@/data/site';
+
+const [featured, ...others] = reviews;
+
+// Varal de lâmpadas: dois vãos de fio presos nas pontas e no meio (curvas de Bézier quadráticas).
+const spans = [
+  [[-20, 26], [350, 178], [720, 46]],
+  [[720, 46], [1090, 178], [1460, 26]],
+];
+const wire = `M${spans[0][0]} Q${spans[0][1]} ${spans[0][2]} Q${spans[1][1]} ${spans[1][2]}`;
+const bulbs = spans.flatMap(([p0, p1, p2]) =>
+  [0.1, 0.22, 0.34, 0.46, 0.58, 0.7, 0.82, 0.94].map((t) => {
+    const u = 1 - t;
+    return {
+      x: +(u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0]).toFixed(1),
+      y: +(u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]).toFixed(1),
+    };
+  }),
+);
+---
+
+<section id="avaliacoes" data-ground="night" class="relative overflow-clip pt-44 pb-28 lg:pt-64 lg:pb-40" data-reviews>
+  <svg
+    viewBox="0 0 1440 240"
+    preserveAspectRatio="xMidYMin slice"
+    class="pointer-events-none absolute inset-x-0 top-0 h-[150px] w-full lg:h-[240px]"
+    aria-hidden="true"
+  >
+    <defs>
+      <radialGradient id="bulb-glow">
+        <stop offset="0" stop-color="oklch(0.86 0.13 82)" stop-opacity="0.55"></stop>
+        <stop offset="1" stop-color="oklch(0.86 0.13 82)" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <path d={wire} fill="none" stroke="oklch(0.86 0.03 85 / 0.5)" stroke-width="1.5" data-wire></path>
+    {
+      bulbs.map(({ x, y }) => (
+        <g>
+          <circle cx={x} cy={y + 26} r="34" fill="url(#bulb-glow)" data-glow />
+          <path d={`M${x} ${y}v11`} stroke="oklch(0.86 0.03 85 / 0.5)" stroke-width="1.5" />
+          <rect x={x - 3.5} y={y + 10} width="7" height="8" rx="1.5" fill="oklch(0.42 0.035 160)" />
+          <circle cx={x} cy={y + 26} r="8.5" fill="#fbc865" data-bulb />
+        </g>
+      ))
+    }
+  </svg>
+
+  <div class="wrap">
+    <h2 class="display-lg" data-lines>Quem veio, conta.</h2>
+
+    <div class="mt-12 grid gap-x-10 gap-y-14 lg:mt-20 lg:grid-cols-12">
+      <figure class="lg:col-span-7">
+        <blockquote
+          class="font-display text-[clamp(1.5rem,1.9vw+1rem,2.75rem)] leading-[1.22] tracking-[-0.01em] text-pretty"
+          data-quote
+        >
+          “{featured.text}”
+        </blockquote>
+        <figcaption class="mt-7 flex items-baseline gap-3 text-base">
+          <span class="font-semibold">{featured.name}</span>
+          <span class="text-on-ground-soft">{featured.date}</span>
+        </figcaption>
+      </figure>
+
+      <div class="lg:col-span-4 lg:col-start-9">
+        {
+          others.map((review) => (
+            <figure class="border-t border-rule py-7 first:pt-0 first:border-t-0 lg:first:border-t lg:first:pt-7" data-side-quote>
+              <blockquote class="text-pretty text-on-ground-soft">“{review.text}”</blockquote>
+              <figcaption class="mt-4 flex items-baseline gap-3 text-[0.9375rem]">
+                <span class="font-semibold">{review.name}</span>
+                <span class="text-on-ground-soft">{review.date}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+        <a
+          href={site.googleReviews}
+          target="_blank"
+          rel="noopener"
+          class="link-draw mt-4 inline-flex items-center gap-2 font-semibold text-emph"
+        >
+          Ver as avaliações no Google
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, mm, MOTION, SplitText } from '@/scripts/motion';
+
+  mm.add(MOTION, () => {
+    const section = document.querySelector<HTMLElement>('[data-reviews]')!;
+    // Cores em hex: o GSAP não interpola oklch() (o meio do caminho saía verde).
+    const off = '#4d4835';
+    const on = '#fbc865';
+
+    // O fio estica e as lâmpadas acendem uma a uma, com um piscar de lâmpada velha.
+    gsap.set('[data-bulb]', { fill: off });
+    gsap
+      .timeline({ scrollTrigger: { trigger: section, start: 'top 62%' } })
+      .from('[data-wire]', { drawSVG: '50% 50%', duration: 1.6, ease: 'power2.inOut' })
+      .to(
+        '[data-bulb]',
+        { keyframes: { fill: [on, off, on], easeEach: 'none' }, duration: 0.5, stagger: { each: 0.07, from: 'center' } },
+        0.7,
+      )
+      .from('[data-glow]', { autoAlpha: 0, scale: 0.4, transformOrigin: 'center', duration: 0.9, stagger: { each: 0.07, from: 'center' } }, 0.85);
+
+    // O depoimento principal "acende" palavra por palavra conforme é lido.
+    SplitText.create('[data-quote]', {
+      type: 'words',
+      autoSplit: true,
+      onSplit: (self) =>
+        gsap.from(self.words, {
+          opacity: 0.2,
+          stagger: 0.1,
+          ease: 'none',
+          scrollTrigger: { trigger: '[data-quote]', start: 'top 82%', end: 'bottom 58%', scrub: true },
+        }),
+    });
+
+    gsap.from('[data-side-quote]', {
+      x: 40,
+      opacity: 0,
+      stagger: 0.12,
+      scrollTrigger: { trigger: '[data-side-quote]', start: 'top 85%' },
+    });
+  });
+</script>

@@ -1,0 +1,97 @@
+---
+// A grade é HTML estático (animada pelo GSAP); só o lightbox é ilha React.
+import { getImage } from 'astro:assets';
+import { Expand } from 'lucide-react';
+import Photo from '@/components/Photo.astro';
+import Lightbox from '@/components/Lightbox';
+import piscinaPedra from '@/assets/photos/piscina-pedra.jpg';
+import quiosque from '@/assets/photos/quiosque.jpg';
+import casaFrente from '@/assets/photos/casa-frente.jpg';
+import riachoNoite from '@/assets/photos/riacho-noite.jpg';
+import piscinaPorDoSol from '@/assets/photos/piscina-por-do-sol.jpg';
+import parquinho from '@/assets/photos/parquinho.jpg';
+import areaGourmet from '@/assets/photos/area-gourmet.jpg';
+import sala from '@/assets/photos/sala.jpg';
+import quarto from '@/assets/photos/quarto.jpg';
+import chuveiroes from '@/assets/photos/chuveiroes.jpg';
+import salaVista from '@/assets/photos/sala-vista.jpg';
+import cozinha from '@/assets/photos/cozinha.jpg';
+import casaLateral from '@/assets/photos/casa-lateral.jpg';
+
+const photos = [
+  { photo: piscinaPedra, alt: 'Piscina com ombrelones, o quiosque e a pedra ao fundo' },
+  { photo: quiosque, alt: 'Quiosque Nosso Cantinho com churrasqueira e rede' },
+  { photo: casaFrente, alt: 'Fachada da casa, com a área gourmet no térreo' },
+  { photo: riachoNoite, alt: 'Caminho de pedras iluminado até o riacho, à noite' },
+  { photo: piscinaPorDoSol, alt: 'Piscina e coqueiros no pôr do sol' },
+  { photo: parquinho, alt: 'Balanço e gangorra de madeira no gramado' },
+  { photo: areaGourmet, alt: 'Área gourmet com mesa grande ao lado da piscina' },
+  { photo: sala, alt: 'Sala de estar com dois sofás' },
+  { photo: quarto, alt: 'Suíte com três camas e vista para a mata' },
+  { photo: chuveiroes, alt: 'Chuveirões na área externa' },
+  { photo: salaVista, alt: 'Sala com vista para a piscina' },
+  { photo: cozinha, alt: 'Cozinha com bancada de granito' },
+  { photo: casaLateral, alt: 'Lateral da casa com escada de madeira' },
+];
+
+const items = await Promise.all(
+  photos.map(async ({ photo, alt }) => {
+    const full = await getImage({ src: photo, format: 'webp', quality: 82 });
+    return { src: full.src, width: photo.width, height: photo.height, alt };
+  }),
+);
+---
+
+<section id="galeria" data-ground="day" class="pt-24 pb-28 lg:pt-32 lg:pb-40">
+  <div class="wrap">
+    <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+      <h2 class="display-lg" data-lines>O sítio em fotos.</h2>
+      <p class="max-w-[22rem] text-on-ground-soft" data-rise>Abra qualquer foto para ver em tela cheia.</p>
+    </div>
+
+    <ul class="mt-12 columns-2 gap-3 lg:mt-16 lg:columns-3 lg:gap-5">
+      {
+        photos.map(({ photo, alt }, i) => (
+          <li class="mb-3 break-inside-avoid lg:mb-5">
+            <button
+              type="button"
+              class="gallery-item group relative block w-full overflow-hidden rounded-[14px]"
+              data-gallery-item={i}
+              aria-label={`Ampliar foto: ${alt}`}
+            >
+              <Photo
+                src={photo}
+                alt={alt}
+                sizes="(min-width: 1024px) 30vw, 48vw"
+                class="h-auto w-full transition-[scale] duration-[1200ms] ease-out-expo group-hover:scale-[1.06]"
+              />
+              <span
+                class="absolute right-3 bottom-3 grid size-10 translate-y-2 place-items-center rounded-full bg-cream text-ink opacity-0 transition-[opacity,translate] duration-500 ease-out-expo group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+                aria-hidden="true"
+              >
+                <Expand className="size-4" />
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <Lightbox client:idle items={items} />
+</section>
+
+<script>
+  import { gsap, mm, MOTION } from '@/scripts/motion';
+
+  // As fotos sobem como persianas, cada uma no seu tempo de chegada.
+  mm.add(MOTION, () => {
+    gsap.utils.toArray<HTMLElement>('.gallery-item').forEach((item) => {
+      gsap
+        .timeline({ scrollTrigger: { trigger: item, start: 'top 94%' } })
+        .fromTo(item, { clipPath: 'inset(100% 0% 0% 0% round 14px)' }, { clipPath: 'inset(0% 0% 0% 0% round 14px)', duration: 1.3 })
+        // clearProps devolve o `scale` ao CSS, senão o zoom do hover morre.
+        .from(item.querySelector('img'), { scale: 1.35, duration: 1.7, clearProps: 'all' }, 0);
+    });
+  });
+</script>
