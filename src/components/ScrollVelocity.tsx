@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { Pause, Play } from 'lucide-react';
 import {
   motion,
   useAnimationFrame,
@@ -34,6 +35,7 @@ interface VelocityTextProps {
   separator?: React.ReactNode;
   pauseOnHover: boolean;
   hoveredRef: React.RefObject<boolean>;
+  paused: boolean;
   skewWithVelocity: number;
   scaleWithVelocity: number;
   outline: boolean;
@@ -68,6 +70,8 @@ interface ScrollVelocityProps {
   fontWeight?: number | string;
   color?: string;
   draggable?: boolean;
+  /** Botão de pausar/retomar (WCAG 2.2.2). A faixa vira decorativa: o texto sai do leitor de tela. */
+  pausable?: boolean;
 }
 
 const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
@@ -130,6 +134,7 @@ function VelocityText({
   separator,
   pauseOnHover,
   hoveredRef,
+  paused,
   skewWithVelocity,
   scaleWithVelocity,
   outline,
@@ -175,8 +180,10 @@ function VelocityText({
 
     const grab = drag.current;
     const seconds = Math.min(delta, 64) / 1000;
-    const targetPace = grab.active || (pauseOnHover && hoveredRef.current) ? 0 : 1;
+    const targetPace = grab.active || paused || (pauseOnHover && hoveredRef.current) ? 0 : 1;
     pace.current += (targetPace - pace.current) * (1 - Math.exp(-delta / 150));
+    // A curva só tende a zero; sem o corte, a faixa "pausada" ainda deslizava frações de pixel.
+    if (targetPace === 0 && pace.current < 0.001) pace.current = 0;
 
     let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
 
@@ -336,14 +343,15 @@ export const ScrollVelocity: React.FC<ScrollVelocityProps> = ({
   fontSize,
   fontWeight,
   color,
-  draggable = false
+  draggable = false,
+  pausable = false
 }) => {
   const hoveredRef = useRef(false);
+  const [paused, setPaused] = useState(false);
 
   return (
     <section
-      className="w-full"
-      style={fadeEdges ? { WebkitMaskImage: FADE_MASK, maskImage: FADE_MASK } : undefined}
+      className="relative w-full"
       onPointerEnter={() => {
         hoveredRef.current = true;
       }}
@@ -351,6 +359,10 @@ export const ScrollVelocity: React.FC<ScrollVelocityProps> = ({
         hoveredRef.current = false;
       }}
     >
+      <div
+        aria-hidden={pausable || undefined}
+        style={fadeEdges ? { WebkitMaskImage: FADE_MASK, maskImage: FADE_MASK } : undefined}
+      >
       {texts.map((text, index) => (
         <VelocityText
           key={index}
@@ -368,6 +380,7 @@ export const ScrollVelocity: React.FC<ScrollVelocityProps> = ({
           separator={separator}
           pauseOnHover={pauseOnHover}
           hoveredRef={hoveredRef}
+          paused={paused}
           skewWithVelocity={skewWithVelocity}
           scaleWithVelocity={scaleWithVelocity}
           outline={outlineAlternate && index % 2 !== 0}
@@ -380,6 +393,18 @@ export const ScrollVelocity: React.FC<ScrollVelocityProps> = ({
           {text}
         </VelocityText>
       ))}
+      </div>
+      {pausable && (
+        // Some com "reduzir movimento": a faixa já fica parada e o botão não teria o que fazer.
+        <button
+          type="button"
+          onClick={() => setPaused(p => !p)}
+          aria-label={paused ? 'Retomar a faixa de palavras' : 'Pausar a faixa de palavras'}
+          className="absolute right-[max(1.25rem,calc((100%-84rem)/2))] bottom-0 grid size-11 translate-y-1/2 place-items-center rounded-full border border-on-ground/30 bg-ground text-on-ground transition-colors hover:bg-on-ground hover:text-ground motion-reduce:hidden md:right-[max(2.5rem,calc((100%-84rem)/2))]"
+        >
+          {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
+        </button>
+      )}
     </section>
   );
 };

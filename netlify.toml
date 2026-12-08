@@ -5,6 +5,14 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# O endereço netlify.app servia uma cópia do site; manda tudo para o domínio oficial.
+# Só esse host: as prévias de deploy (deploy-preview-N--...) continuam acessíveis.
+[[redirects]]
+  from = "https://sitio-recanto-dos-amigos.netlify.app/*"
+  to = "https://sitiorecantodosamigos.com.br/:splat"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
