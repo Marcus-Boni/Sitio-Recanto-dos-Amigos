@@ -1,0 +1,141 @@
+---
+// Fechamento: chamada final, contatos, rodapé e o nome do sítio em letras grandes.
+import { ArrowUpRight, MessageCircle } from 'lucide-react';
+import Magnet from '@/components/Magnet';
+import { buttonVariants } from '@/components/ui/button';
+import { nav, site } from '@/data/site';
+import { cn } from '@/lib/utils';
+
+const contacts = [
+  { label: 'WhatsApp e telefone', value: site.phone, href: site.phoneHref },
+  { label: 'Instagram', value: '@recan.todosamigos', href: site.instagram },
+  { label: 'E-mail', value: site.email, href: `mailto:${site.email}` },
+];
+---
+
+<footer data-ground="night" class="relative overflow-clip pt-28 lg:pt-44" data-finale>
+  <div class="wrap">
+    <h2 class="display-xl max-w-[13ch]" data-lines>Qual vai ser o dia de vocês?</h2>
+
+    <div class="mt-10 flex flex-col gap-9 lg:mt-14 lg:flex-row lg:items-end lg:justify-between">
+      <p class="lede max-w-[30rem] text-on-ground-soft" data-rise>
+        Datas e valores a gente combina pelo WhatsApp. É só chamar e dizer quando a turma quer vir.
+      </p>
+      <Magnet client:visible padding={80} magnetStrength={3}>
+        <a
+          href={site.whatsapp}
+          target="_blank"
+          rel="noopener"
+          class={cn(buttonVariants({ variant: 'coral', size: 'xl' }), 'h-16 px-9 text-lg lg:h-20 lg:px-12 lg:text-xl')}
+        >
+          <MessageCircle aria-hidden="true" />
+          Chamar no WhatsApp
+          <ArrowUpRight data-arrow aria-hidden="true" />
+        </a>
+      </Magnet>
+    </div>
+
+    <dl class="mt-20 flex flex-col gap-x-16 gap-y-8 border-t border-rule pt-10 sm:flex-row sm:flex-wrap lg:mt-28 lg:justify-between">
+      {
+        contacts.map((contact) => (
+          <div data-rise>
+            <dt class="text-[0.9375rem] text-on-ground-soft">{contact.label}</dt>
+            <dd class="mt-1.5">
+              <a
+                href={contact.href}
+                target={contact.href.startsWith('http') ? '_blank' : undefined}
+                rel={contact.href.startsWith('http') ? 'noopener' : undefined}
+                class="link-draw font-display text-[clamp(1rem,0.9vw+0.8rem,1.5rem)] break-all"
+              >
+                {contact.value}
+              </a>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+
+  <div class="wrap mt-20 flex flex-col gap-6 text-[0.9375rem] text-on-ground-soft lg:mt-28 lg:flex-row lg:items-center lg:justify-between">
+    <p>© {new Date().getFullYear()} {site.name} · {site.region}</p>
+    <nav aria-label="Rodapé">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="transition-colors hover:text-on-ground">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p>Site por Marcus Boni</p>
+  </div>
+
+  <p class="wordmark" aria-hidden="true" translate="no" data-wordmark>{site.shortName}</p>
+</footer>
+
+<!-- Chamada fixa no celular (onde o cabeçalho não tem botão), do fim do dia até o fechamento.
+     Passa por chãos de todas as cores: o foco é tinta por fora do anel creme, legível em qualquer um. -->
+<a
+  href={site.whatsapp}
+  target="_blank"
+  rel="noopener"
+  data-float
+  class="fixed inset-x-4 bottom-4 z-40 flex h-14 translate-y-[160%] items-center justify-center gap-2.5 rounded-full bg-coral text-[1.0625rem] font-semibold text-ink shadow-[0_14px_34px_-12px_rgb(11_37_25/0.55)] ring-2 ring-cream transition-transform duration-700 focus-visible:outline-ink focus-visible:outline-offset-2 ease-out-expo data-[on]:translate-y-0 sm:hidden"
+>
+  <MessageCircle className="size-5" aria-hidden="true" />
+  Consultar datas no WhatsApp
+</a>
+
+<style>
+  .wordmark {
+    margin-top: 3rem;
+    margin-bottom: -0.14em;
+    font-family: var(--font-display);
+    font-size: 10vw;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--cream);
+    user-select: none;
+  }
+</style>
+
+<script>
+  import { gsap, mm, MOTION, ScrollTrigger, SplitText } from '@/scripts/motion';
+
+  // A chamada fixa só existe entre o fim do dia e o fechamento, para não cobrir os painéis.
+  const float = document.querySelector<HTMLElement>('[data-float]');
+  if (float) {
+    ScrollTrigger.create({
+      trigger: '#avaliacoes',
+      start: 'top 75%',
+      endTrigger: '[data-finale]',
+      end: 'top 70%',
+      onToggle: (self) => {
+        float.toggleAttribute('data-on', self.isActive);
+        float.tabIndex = self.isActive ? 0 : -1;
+      },
+    });
+    float.tabIndex = -1;
+  }
+
+  // O nome do sítio fecha a página letra por letra.
+  mm.add(MOTION, () => {
+    SplitText.create('[data-wordmark]', {
+      type: 'chars',
+      mask: 'chars',
+      onSplit: (self) =>
+        gsap.from(self.chars, {
+          yPercent: 105,
+          duration: 1.2,
+          stagger: 0.035,
+          scrollTrigger: { trigger: '[data-wordmark]', start: 'top 96%' },
+        }),
+    });
+  });
+</script>

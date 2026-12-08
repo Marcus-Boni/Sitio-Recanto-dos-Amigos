@@ -1,0 +1,32 @@
+---
+// Foto responsiva em AVIF/WebP. Nunca gera largura maior que a do arquivo original.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  class?: string;
+  /** A foto do hero é a LCP: carrega primeiro, sem lazy. */
+  priority?: boolean;
+  /** Fotos empilhadas e ainda ocultas não disputam banda com a LCP. */
+  low?: boolean;
+}
+
+const { src, alt, sizes, class: className, priority = false, low = false } = Astro.props;
+const widths = [...new Set([400, 640, 828, 1080, 1280, 1600].filter((w) => w < src.width).concat(src.width))];
+---
+
+<Picture
+  src={src}
+  alt={alt}
+  widths={widths}
+  sizes={sizes}
+  formats={['avif', 'webp']}
+  quality={72}
+  class={className}
+  loading={priority ? 'eager' : 'lazy'}
+  decoding={priority ? 'sync' : 'async'}
+  fetchpriority={priority ? 'high' : low ? 'low' : undefined}
+/>

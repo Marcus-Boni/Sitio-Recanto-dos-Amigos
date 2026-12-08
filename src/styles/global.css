@@ -1,0 +1,272 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource/young-serif/400.css";
+@import "@fontsource-variable/figtree";
+@import "lenis/dist/lenis.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --font-heading: var(--font-display);
+
+  /* Paleta tirada das fotos do sítio */
+  --color-cream: var(--cream);
+  --color-cream-dim: var(--cream-dim);
+  --color-sand: var(--sand);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-coral: var(--coral);
+  --color-coral-deep: var(--coral-deep);
+  --color-ember: var(--ember);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-amber: var(--amber);
+
+  /* Cores do "chão" de cada seção: mudam com [data-ground] */
+  --color-ground: var(--ground);
+  --color-on-ground: var(--on-ground);
+  --color-on-ground-soft: var(--on-ground-soft);
+  --color-rule: var(--rule);
+  --color-emph: var(--emph);
+
+  /* Tokens do shadcn/ui */
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --cream: oklch(0.965 0.022 85);
+  --cream-dim: oklch(0.86 0.03 85);
+  --sand: oklch(0.905 0.055 68);
+  --ink: oklch(0.24 0.04 160);
+  --ink-soft: oklch(0.42 0.035 160);
+  --coral: oklch(0.68 0.165 38);
+  --coral-deep: oklch(0.53 0.16 35);
+  --ember: oklch(0.33 0.075 40);
+  --night: oklch(0.19 0.035 165);
+  --night-2: oklch(0.26 0.04 165);
+  --amber: oklch(0.86 0.13 82);
+
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --card: var(--cream);
+  --card-foreground: var(--ink);
+  --popover: var(--cream);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--cream);
+  --secondary: var(--sand);
+  --secondary-foreground: var(--ink);
+  --muted: var(--sand);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--coral);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.5 0.2 27);
+  --border: oklch(0.24 0.04 160 / 16%);
+  --input: oklch(0.24 0.04 160 / 22%);
+  --ring: var(--coral-deep);
+  --radius: 0.875rem;
+}
+
+/* Cada seção escolhe o chão e a tinta juntos, nunca um sem o outro. */
+:root,
+[data-ground='day'] {
+  --ground: var(--cream);
+  --on-ground: var(--ink);
+  --on-ground-soft: var(--ink-soft);
+  --rule: oklch(0.24 0.04 160 / 16%);
+  --emph: var(--coral-deep);
+}
+[data-ground='sand'] {
+  --ground: var(--sand);
+  --on-ground: var(--ink);
+  --on-ground-soft: var(--ink-soft);
+  --rule: oklch(0.24 0.04 160 / 20%);
+  --emph: var(--ink);
+}
+[data-ground='coral'] {
+  --ground: var(--coral);
+  --on-ground: var(--ink);
+  --on-ground-soft: var(--ink);
+  --rule: oklch(0.24 0.04 160 / 28%);
+  --emph: var(--ink);
+}
+[data-ground='ember'] {
+  --ground: var(--ember);
+  --on-ground: var(--cream);
+  --on-ground-soft: var(--cream-dim);
+  --rule: oklch(0.965 0.022 85 / 22%);
+  --emph: var(--amber);
+}
+[data-ground='night'] {
+  --ground: var(--night);
+  --on-ground: var(--cream);
+  --on-ground-soft: var(--cream-dim);
+  --rule: oklch(0.965 0.022 85 / 16%);
+  --emph: var(--amber);
+}
+[data-ground] {
+  background-color: var(--ground);
+  color: var(--on-ground);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    scrollbar-color: var(--ink-soft) var(--cream);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: oklch(0.68 0.165 38 / 0.2);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--coral);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--emph);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  a,
+  button,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility wrap {
+  width: min(100% - 2.5rem, 84rem);
+  margin-inline: auto;
+  @media (width >= 48rem) {
+    width: min(100% - 5rem, 84rem);
+  }
+}
+
+@utility display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.2vw + 1rem, 5.75rem);
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@utility display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2.05rem, 3.2vw + 1rem, 4rem);
+  line-height: 1.07;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+@utility display-md {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.3vw + 1.1rem, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+@utility lede {
+  font-size: clamp(1.0625rem, 0.35vw + 0.98rem, 1.25rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Botão com preenchimento que sobe no hover */
+.btn-rise {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn-rise::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-rise, var(--coral));
+  transform: translateY(101%);
+  transition: transform 0.5s var(--ease-out-expo);
+}
+.btn-rise:hover::before,
+.btn-rise:focus-visible::before {
+  transform: translateY(0);
+}
+.btn-rise:hover,
+.btn-rise:focus-visible {
+  color: var(--btn-rise-ink, var(--ink));
+}
+.btn-rise svg {
+  transition: transform 0.5s var(--ease-out-expo);
+}
+.btn-rise:hover svg[data-arrow] {
+  transform: translate(3px, -3px);
+}
+
+/* Link com sublinhado que se redesenha */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 0.1em;
+  transition: background-size 0.45s var(--ease-out-expo);
+}
+.link-draw:hover {
+  background-size: 0 1px;
+  background-position: 100% 100%;
+}
+
+/* Antes do JS assumir, o título do hero fica oculto por no máximo 2,5 s. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-hero-title] {
+    visibility: hidden;
+    animation: failsafe-show 0s 2.5s forwards;
+  }
+}
+@keyframes failsafe-show {
+  to {
+    visibility: visible;
+  }
+}

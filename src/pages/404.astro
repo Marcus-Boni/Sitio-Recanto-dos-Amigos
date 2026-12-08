@@ -1,0 +1,83 @@
+---
+// Página não encontrada: o caminho de pedras à noite, que no sítio leva ao riacho.
+import { ArrowLeft, MessageCircle } from 'lucide-react';
+import Base from '@/layouts/Base.astro';
+import Photo from '@/components/Photo.astro';
+import { buttonVariants } from '@/components/ui/button';
+import { site } from '@/data/site';
+import riachoNoite from '@/assets/photos/riacho-noite.jpg';
+---
+
+<Base title={`Página não encontrada | ${site.name}`} noindex>
+  <main id="conteudo" data-ground="night" class="lost">
+    <div class="lost-media">
+      <Photo
+        src={riachoNoite}
+        alt=""
+        sizes="100vw"
+        priority
+      />
+    </div>
+    <div class="lost-inner wrap">
+      <a href="/" translate="no" class="font-display text-lg">{site.shortName}</a>
+      <div class="max-w-[40rem]">
+        <p class="font-display text-[clamp(3.5rem,10vw,7rem)] leading-none tracking-[-0.02em] text-emph" aria-hidden="true">404</p>
+        <h1 class="display-lg mt-4">Esse caminho não dá no riacho.</h1>
+        <p class="lede mt-5 max-w-[32rem] text-on-ground-soft">
+          A página que você procurou não existe ou mudou de lugar. O sítio continua aqui, com a piscina, a brasa e o
+          riacho.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/" class={buttonVariants({ variant: 'coral', size: 'xl' })}>
+            <ArrowLeft aria-hidden="true" />
+            Voltar para o sítio
+          </a>
+          <a href={site.whatsapp} target="_blank" rel="noopener" class={buttonVariants({ variant: 'line', size: 'xl' })}>
+            <MessageCircle aria-hidden="true" />
+            Chamar no WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .lost {
+    position: relative;
+    min-height: 100svh;
+    overflow: clip;
+  }
+  .lost-media {
+    position: absolute;
+    inset: 0;
+  }
+  .lost-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 50%;
+  }
+  .lost-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, oklch(0.19 0.035 165 / 0.95) 8%, oklch(0.19 0.035 165 / 0.6) 55%, oklch(0.19 0.035 165 / 0.35)),
+      linear-gradient(to right, oklch(0.19 0.035 165 / 0.7), transparent 70%);
+  }
+  .lost-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4rem;
+    min-height: 100svh;
+    padding-block: 2rem 3rem;
+  }
+  @media (min-width: 64rem) {
+    .lost-inner {
+      padding-block: 2.5rem 5rem;
+    }
+  }
+</style>

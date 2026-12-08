@@ -1,0 +1,545 @@
+---
+// Hero + "um dia no sítio": seis painéis de tela cheia. Sem JS (ou com movimento
+// reduzido) eles correm um abaixo do outro; com movimento, empilham e viram com a rolagem.
+import { ArrowDown, ArrowUpRight, MessageCircle } from 'lucide-react';
+import Photo from '@/components/Photo.astro';
+import { buttonVariants } from '@/components/ui/button';
+import { site } from '@/data/site';
+import piscinaPedra from '@/assets/photos/piscina-pedra.jpg';
+import parquinho from '@/assets/photos/parquinho.jpg';
+import areaGourmet from '@/assets/photos/area-gourmet.jpg';
+import piscinaPorDoSol from '@/assets/photos/piscina-por-do-sol.jpg';
+import quiosque from '@/assets/photos/quiosque.jpg';
+import riachoNoite from '@/assets/photos/riacho-noite.jpg';
+
+// O horário de cada capítulo acompanha a luz da própria foto.
+const chapters = [
+  {
+    time: '10:30',
+    ground: 'day',
+    frame: 'wide',
+    flip: false,
+    photo: parquinho,
+    alt: 'Balanço e gangorra de madeira no gramado, com o riacho ao fundo',
+    title: 'A criançada toma conta do gramado.',
+    text: 'Balanço e gangorra de madeira, palmeiras fazendo sombra e o riacho correndo logo atrás.',
+  },
+  {
+    time: '16:30',
+    ground: 'sand',
+    frame: 'square',
+    flip: true,
+    photo: areaGourmet,
+    alt: 'Área gourmet aberta da casa, com mesa grande, ao lado da piscina',
+    title: 'A tarde cai na área gourmet.',
+    text: 'Cozinha aberta, mesa grande e chuveirões a um passo da piscina. O almoço estica até virar café.',
+  },
+  {
+    time: '17:45',
+    ground: 'coral',
+    frame: 'tall',
+    flip: false,
+    photo: piscinaPorDoSol,
+    alt: 'Piscina cercada de coqueiros no pôr do sol',
+    title: 'O céu muda de cor em cima da piscina.',
+    text: 'Piscina adulto e infantil, cercada de coqueiros. No fim da tarde, a água fica da cor do céu.',
+  },
+  {
+    time: '19:00',
+    ground: 'ember',
+    frame: 'wide',
+    flip: true,
+    photo: quiosque,
+    alt: 'Quiosque Nosso Cantinho com churrasqueira, mesas de madeira, rede e lâmpadas acesas',
+    title: 'Brasa acesa no Nosso Cantinho.',
+    text: 'Churrasqueira de tijolinho, mesas de madeira, rede armada e um varal de lâmpadas. O quiosque é o ponto de encontro do sítio.',
+  },
+  {
+    time: '20:30',
+    ground: 'night',
+    frame: 'full',
+    flip: false,
+    photo: riachoNoite,
+    alt: 'Caminho de pedras iluminado que leva do quiosque ao riacho, à noite',
+    title: 'À noite, o riacho ganha luz.',
+    text: 'Um caminho de pedras iluminado leva do quiosque até a água. O som do riacho fica; o resto silencia.',
+  },
+] as const;
+
+const minutes = (time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
+};
+const sizes = {
+  wide: '(min-width: 1024px) 50vw, 100vw',
+  square: '(min-width: 1024px) 42vw, 100vw',
+  tall: '(min-width: 1024px) 34vw, 100vw',
+  full: '100vw',
+};
+---
+
+<section id="dia" class="story" style={`--panels:${chapters.length + 1}`} data-story>
+  <div class="story-sticky">
+    <div class="panel hero" data-panel data-minutes={minutes('08:00')}>
+      <div class="hero-media-wrap">
+        <div class="hero-media" data-panel-media>
+          <Photo
+            src={piscinaPedra}
+            alt="Piscina do sítio com ombrelones, o quiosque ao fundo e a pedra de granito por trás da mata"
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            priority
+          />
+        </div>
+      </div>
+      <div class="hero-inner wrap" data-panel-inner>
+        <div class="hero-copy">
+          <h1 class="display-xl" data-hero-title>Um dia inteiro entre a pedra e o rio.</h1>
+          <p class="lede mt-5 max-w-[34rem] text-on-ground-soft lg:mt-7" data-hero-fade>
+            Sítio para alugar em Buenos Aires, no interior de Guarapari&nbsp;(ES). Piscina, churrasqueira, riacho no
+            quintal e uma casa com duas suítes para reunir a família e os amigos.
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-9" data-hero-fade>
+            <a
+              href={site.whatsapp}
+              target="_blank"
+              rel="noopener"
+              class={buttonVariants({ variant: 'cta', size: 'xl' })}
+            >
+              <MessageCircle aria-hidden="true" />
+              Consultar datas e valores
+            </a>
+            <a href="#dia-1" class="link-draw inline-flex items-center gap-2 font-semibold" data-next-panel>
+              Ver o dia passar
+              <ArrowDown className="size-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {
+      chapters.map((c, i) => (
+        <article
+          id={`dia-${i + 1}`}
+          class:list={['panel chapter', `frame-${c.frame}`, c.flip && 'is-flipped']}
+          data-panel
+          data-minutes={minutes(c.time)}
+          data-ground={c.ground}
+        >
+          {c.frame === 'full' && (
+            <div class="chapter-media" data-panel-media>
+              <Photo src={c.photo} alt={c.alt} sizes={sizes[c.frame]} low />
+            </div>
+          )}
+          <div class="chapter-inner wrap" data-panel-inner>
+            {c.frame !== 'full' && (
+              <div class="chapter-media" data-panel-media>
+                <Photo src={c.photo} alt={c.alt} sizes={sizes[c.frame]} low />
+              </div>
+            )}
+            <div class="chapter-copy" data-panel-copy>
+              <p class="chapter-time">
+                <span class="sr-only">{c.time.replace(':', 'h')}</span>
+                <span class="chapter-digits" aria-hidden="true">
+                  {c.time.split('').map((d) => (
+                    <span data-digit>{d}</span>
+                  ))}
+                </span>
+              </p>
+              <h2 class="chapter-title">{c.title}</h2>
+              <p class="lede mt-3 max-w-[36ch] text-on-ground-soft lg:mt-5">{c.text}</p>
+              {c.frame === 'full' && (
+                // O <p> é quem o GSAP anima: a transição CSS do botão brigaria com o tween.
+                <p class="mt-6 lg:mt-8">
+                  <a href={site.whatsapp} target="_blank" rel="noopener" class={buttonVariants({ variant: 'coral', size: 'xl' })}>
+                    Quero um dia assim
+                    <ArrowUpRight data-arrow aria-hidden="true" />
+                  </a>
+                </p>
+              )}
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style is:global>
+  .panel {
+    position: relative;
+    min-height: 100svh;
+    overflow: clip;
+  }
+  .story.is-stacked {
+    height: calc(var(--panels) * 100svh);
+  }
+  .story.is-stacked .story-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .story.is-stacked .panel {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+  }
+
+  /* ── Hero: no celular a foto ocupa a tela; no desktop vira moldura à direita ── */
+  .hero {
+    --ground: var(--night);
+    --on-ground: var(--cream);
+    --on-ground-soft: var(--cream-dim);
+    --emph: var(--amber);
+    background: var(--ground);
+    color: var(--on-ground);
+  }
+  .hero-media-wrap,
+  .hero-media {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-media {
+    overflow: hidden;
+  }
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+  .hero-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        to top,
+        oklch(0.19 0.035 165 / 0.94) 4%,
+        oklch(0.19 0.035 165 / 0.72) 40%,
+        oklch(0.19 0.035 165 / 0.34) 70%,
+        transparent 92%
+      ),
+      linear-gradient(to bottom, oklch(0.19 0.035 165 / 0.4), transparent 20%);
+  }
+  .hero-inner {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    min-height: 100svh;
+    padding-block: 6rem 2rem;
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      --ground: var(--cream);
+      --on-ground: var(--ink);
+      --on-ground-soft: var(--ink-soft);
+      --emph: var(--coral-deep);
+    }
+    .hero-media-wrap {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+      align-items: center;
+      width: min(100% - 5rem, 84rem);
+      margin-inline: auto;
+      padding-top: 4.5rem;
+    }
+    .hero-media {
+      position: relative;
+      inset: auto;
+      grid-column: 8 / span 5;
+      height: min(76svh, 46rem);
+      border-radius: 14px;
+    }
+    .hero-media::after {
+      display: none;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+      align-items: center;
+      padding-block: 7.5rem 3rem;
+    }
+    .hero-copy {
+      grid-column: 1 / span 7;
+    }
+  }
+
+  /* ── Capítulos ── */
+  .chapter-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: 100%;
+    min-height: 100svh;
+    padding-block: 5.5rem 2rem;
+  }
+  .chapter-media {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 36svh;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  .chapter-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .chapter-time {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 15vw, 4.75rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--emph);
+  }
+  .chapter-digits {
+    display: inline-flex;
+    overflow: clip;
+    padding-block: 0.06em;
+  }
+  .chapter-digits [data-digit] {
+    display: inline-block;
+  }
+  .chapter-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 2.5vw + 1rem, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    margin-top: 0.35em;
+  }
+
+  .frame-full .chapter-media {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    border-radius: 0;
+  }
+  .frame-full .chapter-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      oklch(0.19 0.035 165 / 0.95) 6%,
+      oklch(0.19 0.035 165 / 0.72) 40%,
+      oklch(0.19 0.035 165 / 0.15) 78%
+    );
+  }
+  .frame-full .chapter-inner {
+    position: relative;
+    justify-content: flex-end;
+  }
+
+  @media (min-width: 64rem) {
+    .chapter-inner {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2.5rem;
+      align-items: center;
+      padding-block: 7rem 3rem;
+    }
+    .chapter-copy {
+      grid-row: 1;
+      grid-column: 1 / span 5;
+    }
+    .chapter-media {
+      grid-row: 1;
+      grid-column: 7 / span 6;
+      flex: none;
+      height: min(68svh, 42rem);
+    }
+    .is-flipped .chapter-copy {
+      grid-column: 8 / span 5;
+    }
+    .is-flipped .chapter-media {
+      grid-column: 1 / span 6;
+    }
+    .frame-square .chapter-media {
+      grid-column: 7 / span 5;
+    }
+    .frame-square.is-flipped .chapter-media {
+      grid-column: 2 / span 5;
+    }
+    .frame-tall .chapter-media {
+      grid-column: 8 / span 4;
+      height: min(76svh, 46rem);
+    }
+    .chapter-time {
+      font-size: clamp(5rem, 8.5vw, 8rem);
+    }
+    .frame-full .chapter-inner {
+      align-items: end;
+      padding-bottom: 5rem;
+    }
+    .frame-full .chapter-copy {
+      grid-column: 1 / span 6;
+    }
+    .frame-full .chapter-media::after {
+      background:
+        linear-gradient(to top, oklch(0.19 0.035 165 / 0.9), transparent 62%),
+        linear-gradient(to right, oklch(0.19 0.035 165 / 0.78), transparent 58%);
+    }
+  }
+</style>
+
+<script>
+  import { gsap, MIN_PANEL_HEIGHT, mm, MOTION, ScrollTrigger, smallViewportHeight, SplitText, TALL } from '@/scripts/motion';
+
+  const story = document.querySelector<HTMLElement>('[data-story]')!;
+  const panels = gsap.utils.toArray<HTMLElement>('[data-panel]', story);
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+  const clockTime = clock?.querySelector<HTMLElement>('[data-clock-time]');
+
+  // ── Relógio do cabeçalho: a rolagem é o ponteiro ──
+  // A hora é sempre função da posição da rolagem (nunca estado de tween), então recarregar
+  // a página no meio do caminho não deixa o relógio errado.
+  const stops = panels.map((panel) => Number(panel.dataset.minutes));
+  const WIPE = { delay: 0.1, duration: 0.62 }; // dentro de cada tela de rolagem
+  let shown = -1;
+  const showTime = (minutes: number) => {
+    const m = Math.round(minutes);
+    if (!clock || !clockTime || m === shown) return;
+    shown = m;
+    clockTime.textContent = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    clock.dataset.phase = m >= 18 * 60 ? 'moon' : 'sun';
+  };
+  // Hora da história do dia na posição atual; cada modo (painéis presos ou em fluxo) define a sua.
+  let storyTime = () => stops[0];
+  // A noite avança mais um pouco enquanto os depoimentos passam (20:30 → 22:00). Ao voltar para
+  // antes dos depoimentos (progress 0), devolve a hora à história, seja qual for a ordem dos gatilhos.
+  const night = ScrollTrigger.create({
+    trigger: '#avaliacoes',
+    start: 'top bottom',
+    end: 'bottom top',
+    onUpdate: (self) =>
+      showTime(self.progress ? gsap.utils.interpolate(stops.at(-1)!, 22 * 60, self.progress) : storyTime()),
+  });
+  // Enquanto os depoimentos estão na tela, quem manda no relógio é o gatilho `night`.
+  const syncStory = () => {
+    if (!night.progress) showTime(storyTime());
+  };
+  if (clock) {
+    clock.hidden = false;
+    // Entrada e saída são a transição CSS de data-off; depois da noite o relógio sai de cena.
+    let past = false;
+    const sync = () => clock.toggleAttribute('data-off', past);
+    const setPast = (value: boolean) => {
+      past = value;
+      sync();
+    };
+    // onEnter/onLeaveBack, e não onToggle: no fim da página o gatilho "termina" e o relógio voltaria.
+    ScrollTrigger.create({
+      trigger: '#casa',
+      start: 'top 65%',
+      onEnter: () => setPast(true),
+      onLeaveBack: () => setPast(false),
+    });
+    window.setTimeout(sync, 900);
+  }
+
+  mm.add(MOTION, () => {
+    // Entrada do hero: o título sobe linha a linha; a foto já está na tela e só assenta.
+    const title = story.querySelector<HTMLElement>('[data-hero-title]')!;
+    SplitText.create(title, {
+      type: 'lines',
+      mask: 'lines',
+      autoSplit: true,
+      onSplit: (self) => {
+        gsap.set(title, { visibility: 'visible' });
+        return gsap.from(self.lines, { yPercent: 108, duration: 1.3, stagger: 0.11, delay: 0.1 });
+      },
+    });
+    gsap.from('[data-hero-fade]', { y: 24, opacity: 0, stagger: 0.1, delay: 0.6 });
+    gsap.from('.hero-media img', { scale: 1.14, duration: 2.4 });
+  });
+
+  // As condições só dizem QUANDO refazer a conta (mudou a preferência de movimento, a janela ou a
+  // orientação). Quem decide é a altura de 100svh: no celular, `(min-height)` varia com a barra de
+  // endereço e trocaria o layout no meio da rolagem.
+  mm.add(
+    { motion: MOTION, calm: '(prefers-reduced-motion: reduce)', tall: TALL, landscape: '(orientation: landscape)' },
+    (context) => {
+      if (!context.conditions?.motion || smallViewportHeight() < MIN_PANEL_HEIGHT) {
+        // Painéis em fluxo normal: o relógio só troca de hora a cada painel
+        // (vale o último painel cujo topo já passou da linha de 55% da tela).
+        storyTime = () => {
+          const line = window.innerHeight * 0.55;
+          const passed = panels.filter((panel) => panel.getBoundingClientRect().top <= line).length;
+          return stops[Math.max(0, passed - 1)];
+        };
+        ScrollTrigger.create({
+          trigger: story,
+          start: 'top top',
+          end: 'bottom bottom',
+          onUpdate: syncStory,
+        });
+        return;
+      }
+
+      story.classList.add('is-stacked');
+      // Hora em função do tempo da linha: cada painel "vira" entre WIPE.delay e WIPE.delay + WIPE.duration.
+      const minutesAt = (time: number) => {
+        const i = Math.min(Math.floor(time), stops.length - 2);
+        const turn = gsap.utils.clamp(0, 1, (time - i - WIPE.delay) / WIPE.duration);
+        return gsap.utils.interpolate(stops[i], stops[i + 1], turn);
+      };
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: story, start: 'top top', end: 'bottom bottom', scrub: 0.5 },
+        onUpdate: syncStory,
+      });
+      storyTime = () => minutesAt(tl.time());
+
+      // Cada unidade da linha do tempo vale uma tela de rolagem: respiro, virada, pausa.
+      panels.forEach((panel, i) => {
+        if (i === 0) return;
+        const at = i - 1 + WIPE.delay;
+        tl.fromTo(panel, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: WIPE.duration }, at)
+          .fromTo(panel.querySelector('[data-panel-media] img'), { scale: 1.32 }, { scale: 1, duration: 0.78 }, at)
+          .to(panels[i - 1].querySelector('[data-panel-inner]'), { yPercent: -7, duration: WIPE.duration }, at)
+          .from(
+            panel.querySelectorAll('[data-digit]'),
+            { yPercent: 118, duration: 0.3, stagger: 0.035, ease: 'power3.out' },
+            at + 0.3,
+          )
+          .from(
+            panel.querySelectorAll('[data-panel-copy] > :not(.chapter-time)'),
+            { y: 34, opacity: 0, duration: 0.28, stagger: 0.05, ease: 'power2.out' },
+            at + 0.4,
+          );
+      });
+      tl.set({}, {}, panels.length - 1);
+
+      // "Ver o dia passar" desce exatamente uma tela.
+      const next = story.querySelector<HTMLAnchorElement>('[data-next-panel]');
+      const goNext = (event: Event) => {
+        event.preventDefault();
+        event.stopPropagation(); // senão o Lenis trata como âncora e volta ao topo do bloco
+        window.lenis?.scrollTo(story.offsetTop + window.innerHeight, { duration: 1.6 });
+      };
+      next?.addEventListener('click', goNext);
+
+      // Painel ainda coberto não mostra o foco: o Tab que cai nele rola até a tela desse painel.
+      const reveal = (event: FocusEvent) => {
+        const panel = (event.target as Element).closest<HTMLElement>('[data-panel]');
+        const i = panel ? panels.indexOf(panel) : -1;
+        if (i >= 0) window.lenis?.scrollTo(story.offsetTop + i * window.innerHeight, { immediate: true });
+      };
+      story.addEventListener('focusin', reveal);
+
+      return () => {
+        next?.removeEventListener('click', goNext);
+        story.removeEventListener('focusin', reveal);
+        story.classList.remove('is-stacked');
+      };
+    },
+  );
+</script>
