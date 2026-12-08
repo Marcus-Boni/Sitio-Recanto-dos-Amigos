@@ -4,6 +4,7 @@ import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import Magnet from '@/components/Magnet';
 import { buttonVariants } from '@/components/ui/button';
 import { nav, site } from '@/data/site';
+import { pages } from '@/data/pages';
 import { cn } from '@/lib/utils';
 
 const contacts = [
@@ -18,7 +19,8 @@ const contacts = [
 
     <div class="mt-10 flex flex-col gap-9 lg:mt-14 lg:flex-row lg:items-end lg:justify-between">
       <p class="lede max-w-[30rem] text-on-ground-soft" data-rise>
-        Datas e valores a gente combina pelo WhatsApp. É só chamar e dizer quando a turma quer vir.
+        Dá para vir só pelo dia, dormir na casa ou fazer um evento. Datas e valores a gente combina pelo WhatsApp: é
+        só chamar e dizer quando a turma quer vir.
       </p>
       <Magnet client:visible padding={80} magnetStrength={3}>
         <a
@@ -60,7 +62,7 @@ const contacts = [
     <nav aria-label="Rodapé">
       <ul class="flex flex-wrap gap-x-6 gap-y-2">
         {
-          nav.map((item) => (
+          [...nav, ...pages.map((p) => ({ href: `/${p.slug}/`, label: p.nav }))].map((item) => (
             <li>
               <a href={item.href} class="transition-colors hover:text-on-ground">
                 {item.label}
