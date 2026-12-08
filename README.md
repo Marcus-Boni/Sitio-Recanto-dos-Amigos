@@ -35,4 +35,6 @@ npm run dev      # http://localhost:4321
 
 ## Publicação
 
-O build é estático (`dist/`) e roda em qualquer hospedagem estática. Para gerar canonical e imagem de compartilhamento (prévia no WhatsApp), defina o domínio final em `site` no `astro.config.mjs`.
+Hospedado na [Netlify](https://www.netlify.com). O `netlify.toml` define o build (`npm run build`, pasta `dist/`), a versão do Node, os cabeçalhos de segurança e o cache longo dos arquivos em `/_astro/`. Cada push no branch de produção publica o site.
+
+Para gerar canonical e imagem de compartilhamento (prévia no WhatsApp), defina o domínio final em `site` no `astro.config.mjs`.

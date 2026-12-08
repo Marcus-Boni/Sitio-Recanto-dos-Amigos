@@ -25,4 +25,4 @@ pnpm-debug.log*
 
 # ferramentas locais
 .claude/
-.vercel/
+.netlify/
