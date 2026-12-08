@@ -1,16 +1,18 @@
 ---
 // Faixa de palavras que acelera e inverte com a rolagem (React Bits ScrollVelocity).
 // Só hidrata para quem aceita movimento: com "reduzir movimento" fica o HTML estático.
+// As palavras são decorativas (aria-hidden fica no componente); o botão de pausa não.
 import ScrollVelocity from '@/components/ScrollVelocity';
 ---
 
-<div data-ground="sand" class="overflow-clip py-9 lg:py-14" aria-hidden="true">
+<div data-ground="sand" class="overflow-clip py-9 lg:py-14">
   <ScrollVelocity
     client:media="(prefers-reduced-motion: no-preference)"
     texts={['piscina · riacho · brasa · rede ·', 'gramado · mata · pedra · sossego ·']}
     velocity={55}
     numCopies={6}
     outlineAlternate
+    pausable
     scrollerClassName="font-display text-[clamp(3rem,9vw,7.5rem)] leading-[1.12] tracking-[-0.02em]"
   />
 </div>

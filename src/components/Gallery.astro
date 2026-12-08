@@ -1,7 +1,6 @@
 ---
 // A grade é HTML estático (animada pelo GSAP); só o lightbox é ilha React.
 import { getImage } from 'astro:assets';
-import { Expand } from 'lucide-react';
 import Photo from '@/components/Photo.astro';
 import Lightbox from '@/components/Lightbox';
 import piscinaPedra from '@/assets/photos/piscina-pedra.jpg';
@@ -49,6 +48,12 @@ const items = await Promise.all(
       <p class="max-w-[22rem] text-on-ground-soft" data-rise>Abra qualquer foto para ver em tela cheia.</p>
     </div>
 
+    {/* Ícone "ampliar" (lucide Expand) desenhado uma vez e reusado em cada foto: menos HTML repetido. */}
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+      <symbol id="icone-ampliar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 15 6 6M15 9l6-6M21 16v5h-5M21 8V3h-5M3 16v5h5M3 21l6-6M3 8V3h5M9 9 3 3" />
+      </symbol>
+    </svg>
     <ul class="mt-12 columns-2 gap-3 lg:mt-16 lg:columns-3 lg:gap-5">
       {
         photos.map(({ photo, alt }, i) => (
@@ -69,7 +74,7 @@ const items = await Promise.all(
                 class="absolute right-3 bottom-3 grid size-10 translate-y-2 place-items-center rounded-full bg-cream text-ink opacity-0 transition-[opacity,translate] duration-500 ease-out-expo group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
                 aria-hidden="true"
               >
-                <Expand className="size-4" />
+                <svg class="size-4"><use href="#icone-ampliar" /></svg>
               </span>
             </button>
           </li>

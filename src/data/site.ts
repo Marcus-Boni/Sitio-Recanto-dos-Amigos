@@ -20,6 +20,7 @@ export const site = {
   },
   geo: { lat: -20.6176709, lng: -40.5817736 },
   phone: '(27) 99927-9173',
+  phoneE164: '+5527999279173',
   phoneHref: 'tel:+5527999279173',
   whatsapp: whatsappLink('Olá! Vi o site e gostaria de consultar datas e valores no Sítio Recanto dos Amigos.'),
   whatsappLocation: whatsappLink('Olá! Vi o site e gostaria de receber a localização do Sítio Recanto dos Amigos.'),
@@ -36,6 +37,17 @@ export const nav = [
   { href: '#galeria', label: 'Galeria' },
   { href: '#chegar', label: 'Como chegar' },
 ] as const;
+
+// Formas de alugar (PRODUCT.md). As condições de cada uma são combinadas pelo WhatsApp.
+export const modalities = [
+  { name: 'Day use', detail: 'Para passar só o dia no sítio.' },
+  { name: 'Pernoite ou fim de semana', detail: 'Dormindo na casa, com as duas suítes.' },
+  { name: 'Eventos', detail: 'Com as condições combinadas pelo WhatsApp.' },
+] as const;
+
+// O que o site não publica porque o dono ainda não decidiu (PRODUCT.md). Agentes leem isto
+// para não preencher a lacuna com chute.
+export const unpublished = 'preço, capacidade máxima, horários de entrada e saída e regras da casa (pets, som etc.)';
 
 export const houseFeatures = [
   '2 suítes com vista para a mata',

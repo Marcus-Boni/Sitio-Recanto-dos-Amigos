@@ -32,7 +32,8 @@ Um sítio entre a pedra e o rio: riacho no quintal com caminho de pedras ilumina
 
 ## Capabilities and Constraints
 
-- Landing de página única em Astro + React (ilhas), Tailwind, shadcn/ui, GSAP/Lenis/Motion. Conteúdo centralizado em `src/data/site.ts`.
+- Landing de página única em Astro + React (ilhas), Tailwind, shadcn/ui, GSAP/Lenis/Motion, mais páginas de apoio em texto corrido (Sobre, Contato, Privacidade). Conteúdo centralizado em `src/data/site.ts` e `src/data/pages.ts`.
+- Legível por agentes de IA: `llms.txt`, cópia em Markdown de cada página, negociação `Accept: text/markdown` (edge function na Netlify) e JSON-LD. O que o dono não decidiu fica de fora também ali.
 - Estrutura confirmada: piscina adulto e infantil, churrasqueira no quiosque, riacho, gramado e parquinho, área gourmet, chuveirões e banheiros externos, horta orgânica, estacionamento, Wi-Fi; casa de dois andares com 2 suítes com banheiro, sala, cozinha equipada, varanda, TV a cabo.
 - Em aberto (decisão do dono, não inventar): capacidade máxima, faixa de preço, horários de entrada e saída, regras da casa (pets, som, etc.), condições para eventos.
 - Domínio: sitiorecantodosamigos.com.br (registro.br), hospedado na Netlify.
