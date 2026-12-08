@@ -13,6 +13,22 @@
   status = 301
   force = true
 
+# Endereços em inglês que agentes testam para achar as páginas de confiança.
+[[redirects]]
+  from = "/about"
+  to = "/sobre/"
+  status = 301
+
+[[redirects]]
+  from = "/contact"
+  to = "/contato/"
+  status = 301
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacidade/"
+  status = 301
+
 [[headers]]
   for = "/*"
   [headers.values]
