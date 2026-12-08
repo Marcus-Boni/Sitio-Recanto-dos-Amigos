@@ -53,7 +53,7 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
-    {Astro.site && <link rel="canonical" href={Astro.site.href} />}
+    {Astro.site && !noindex && <link rel="canonical" href={Astro.site.href} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content={site.name} />
