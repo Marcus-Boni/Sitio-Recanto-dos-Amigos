@@ -27,7 +27,7 @@ Um sítio entre a pedra e o rio: riacho no quintal com caminho de pedras ilumina
 
 - Modalidades de locação: day use (só o dia), pernoite/fim de semana usando a casa, e eventos.
 - Todo fechamento é feito pelo WhatsApp (27) 99927-9173; não há reserva nem pagamento online.
-- Contatos oficiais: WhatsApp/telefone, Instagram @recan.todosamigos, e-mail contato@sitiorecantodosamigos.com.br.
+- Contatos oficiais: WhatsApp/telefone e Instagram @recan.todosamigos. Não há e-mail; não publicar um endereço até existir caixa ativa.
 - Avaliações públicas no Google (link em `src/data/site.ts`).
 
 ## Capabilities and Constraints

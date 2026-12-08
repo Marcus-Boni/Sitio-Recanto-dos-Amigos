@@ -21,7 +21,6 @@ export const site = {
   geo: { lat: -20.6176709, lng: -40.5817736 },
   phone: '(27) 99927-9173',
   phoneHref: 'tel:+5527999279173',
-  email: 'contato@sitiorecantodosamigos.com.br',
   whatsapp: whatsappLink('Olá! Vi o site e gostaria de consultar datas e valores no Sítio Recanto dos Amigos.'),
   whatsappLocation: whatsappLink('Olá! Vi o site e gostaria de receber a localização do Sítio Recanto dos Amigos.'),
   instagram: 'https://www.instagram.com/recan.todosamigos',

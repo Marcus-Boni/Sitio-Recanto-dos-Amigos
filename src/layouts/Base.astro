@@ -23,7 +23,6 @@ const jsonLd = {
   name: site.name,
   description: site.description,
   telephone: '+5527999279173',
-  email: site.email,
   ...(Astro.site ? { url: Astro.site.href, image: og?.href } : {}),
   address: {
     '@type': 'PostalAddress',
