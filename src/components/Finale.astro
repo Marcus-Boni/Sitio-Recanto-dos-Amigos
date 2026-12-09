@@ -3,7 +3,7 @@
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import Magnet from '@/components/Magnet';
 import { buttonVariants } from '@/components/ui/button';
-import { nav, site } from '@/data/site';
+import { modalities, nav, site } from '@/data/site';
 import { pages } from '@/data/pages';
 import { cn } from '@/lib/utils';
 
@@ -19,8 +19,8 @@ const contacts = [
 
     <div class="mt-10 flex flex-col gap-9 lg:mt-14 lg:flex-row lg:items-end lg:justify-between">
       <p class="lede max-w-[30rem] text-on-ground-soft" data-rise>
-        Dá para vir só pelo dia, dormir na casa ou fazer um evento. Datas e valores a gente combina pelo WhatsApp: é
-        só chamar e dizer quando a turma quer vir.
+        Datas e valores a gente combina pelo WhatsApp. Escolha como a turma quer vir e a conversa já começa pelo
+        assunto certo.
       </p>
       <Magnet client:visible padding={80} magnetStrength={3}>
         <a
@@ -36,7 +36,26 @@ const contacts = [
       </Magnet>
     </div>
 
-    <dl class="mt-20 flex flex-col gap-x-16 gap-y-8 border-t border-rule pt-10 sm:flex-row sm:flex-wrap lg:mt-28 lg:justify-between">
+    <ul class="mt-16 lg:mt-24" aria-label="Formas de alugar">
+      {
+        modalities.map((m, i) => (
+          <li class="relative" data-way>
+            <i class="absolute inset-x-0 top-0 h-px origin-left bg-rule" aria-hidden="true" data-way-rule />
+            <a href={m.whatsapp} target="_blank" rel="noopener" class="way btn-rise">
+              <span class="way-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="overflow-clip">
+                <span class="way-name" data-way-name>{m.name}</span>
+              </span>{' '}
+              <span class="way-detail">{m.detail}</span>{' '}
+              <span class="sr-only">Consultar pelo WhatsApp</span>
+              <ArrowUpRight className="way-arrow" data-arrow aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <dl class="flex flex-col gap-x-16 gap-y-8 border-t border-rule pt-10 sm:flex-row sm:flex-wrap lg:justify-between">
       {
         contacts.map((contact) => (
           <div data-rise>
@@ -92,6 +111,70 @@ const contacts = [
 </a>
 
 <style>
+  /* Cada forma de alugar é uma linha inteira clicável; o coral sobe no hover (.btn-rise). */
+  .way {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    padding: 1.5rem 0.25rem;
+    transition:
+      color 0.5s var(--ease-out-expo),
+      padding 0.5s var(--ease-out-expo);
+  }
+  .way-n {
+    display: none;
+    font-family: var(--font-display);
+    color: var(--emph);
+    transition: color 0.5s var(--ease-out-expo);
+  }
+  .way-name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 3vw + 0.8rem, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .way-detail {
+    grid-column: 1;
+    color: var(--on-ground-soft);
+    transition: color 0.5s var(--ease-out-expo);
+  }
+  .way :global(.way-arrow) {
+    grid-area: 1 / 2 / span 2;
+    width: clamp(1.75rem, 2.2vw + 1rem, 3rem);
+    height: auto;
+    color: var(--emph);
+  }
+  .way:hover,
+  .way:focus-visible {
+    padding-inline: 1.25rem;
+  }
+  .way:hover :is(.way-n, .way-detail),
+  .way:focus-visible :is(.way-n, .way-detail),
+  .way:hover :global(.way-arrow),
+  .way:focus-visible :global(.way-arrow) {
+    color: var(--ink);
+  }
+  @media (min-width: 64rem) {
+    .way {
+      grid-template-columns: 4rem minmax(0, 1.7fr) minmax(0, 1fr) auto;
+      column-gap: 2.5rem;
+      padding-block: 2.25rem;
+    }
+    .way-n {
+      display: block;
+    }
+    .way-detail {
+      grid-column: auto;
+    }
+    .way :global(.way-arrow) {
+      grid-area: auto;
+    }
+  }
+
   .wordmark {
     margin-top: 3rem;
     margin-bottom: -0.14em;
@@ -127,6 +210,14 @@ const contacts = [
 
   // O nome do sítio fecha a página letra por letra.
   mm.add(MOTION, () => {
+    // As formas de alugar entram como as linhas de "O que tem": o fio corre e o nome sobe.
+    gsap.utils.toArray<HTMLElement>('[data-way]').forEach((way) => {
+      gsap
+        .timeline({ scrollTrigger: { trigger: way, start: 'top 92%' } })
+        .from(way.querySelector('[data-way-rule]'), { scaleX: 0, duration: 1.3 })
+        .from(way.querySelector('[data-way-name]'), { yPercent: 110, duration: 0.9 }, 0.05);
+    });
+
     SplitText.create('[data-wordmark]', {
       type: 'chars',
       mask: 'chars',

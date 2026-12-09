@@ -1,37 +1,316 @@
 ---
+// "O que tem": uma planta ilustrada do sítio e os lugares com foto. Sem JS a planta é uma
+// figura numerada e os lugares correm em lista; com JS viram abas, um lugar por vez.
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Photo from '@/components/Photo.astro';
 import { activities, amenities } from '@/data/site';
+import casaFrente from '@/assets/photos/casa-frente.jpg';
+import areaGourmet from '@/assets/photos/area-gourmet.jpg';
+import piscinaPorDoSol from '@/assets/photos/piscina-por-do-sol.jpg';
+import quiosque from '@/assets/photos/quiosque.jpg';
+import parquinho from '@/assets/photos/parquinho.jpg';
+import riachoNoite from '@/assets/photos/riacho-noite.jpg';
+import piscinaPedra from '@/assets/photos/piscina-pedra.jpg';
 
+const amenity = (name: string) => amenities.find((a) => a.name === name)!;
+
+// x e y em unidades do desenho (800 × 1000). Ilustração fora de escala: a ordem
+// estrada → casa → piscina → quiosque → pedra vem das fotos e da imagem de satélite;
+// o traçado do riacho é esquemático. Para corrigir um ponto, basta mudar x e y aqui.
+const places = [
+  {
+    x: 226,
+    y: 764,
+    photo: casaFrente,
+    alt: 'Fachada da casa de dois andares, com varanda em cima e área gourmet no térreo',
+    name: 'A casa',
+    detail: 'Dois andares, duas suítes com banheiro privativo, sala, cozinha equipada e varanda.',
+  },
+  { x: 392, y: 664, photo: areaGourmet, alt: 'Área gourmet com mesa grande ao lado da piscina', ...amenity('Área gourmet') },
+  { x: 262, y: 502, photo: piscinaPorDoSol, alt: 'Piscina e coqueiros no pôr do sol', ...amenity('Piscina adulto e infantil') },
+  { x: 560, y: 445, photo: quiosque, alt: 'Quiosque Nosso Cantinho com churrasqueira e rede', ...amenity('Churrasqueira completa') },
+  { x: 606, y: 704, photo: parquinho, alt: 'Balanço e gangorra de madeira no gramado', ...amenity('Gramado e parquinho') },
+  { x: 668, y: 336, photo: riachoNoite, alt: 'Caminho de pedras iluminado até o riacho, à noite', ...amenity('Riacho no quintal') },
+  {
+    x: 455,
+    y: 96,
+    photo: piscinaPedra,
+    alt: 'Piscina com ombrelones, o quiosque e a pedra ao fundo',
+    name: 'A pedra',
+    detail: 'O paredão de granito por trás da mata, pano de fundo da piscina e do quiosque.',
+  },
+];
+
+const onPlan = new Set(places.map((p) => p.name));
 const lists = [
-  { title: null, rows: amenities },
+  { title: 'E também', rows: amenities.filter((a) => !onPlan.has(a.name)) },
   { title: 'Para quem quer mais que piscina', rows: activities },
 ];
+
+// ── Desenho da planta ──
+type P = [number, number];
+const n1 = (v: number) => +v.toFixed(1);
+
+// Curva suave por pontos (Catmull-Rom convertida em Bézier cúbica).
+const spline = (pts: P[], closed = false) => {
+  const at = (i: number) =>
+    closed ? pts[(i + pts.length) % pts.length] : pts[Math.max(0, Math.min(pts.length - 1, i))];
+  let d = `M${pts[0]}`;
+  for (let i = 0; i < (closed ? pts.length : pts.length - 1); i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${[b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(n1)}`;
+  }
+  return closed ? `${d}Z` : d;
+};
+// Pontos a cada ~`step` unidades ao longo de uma linha quebrada.
+const along = (pts: P[], step: number) =>
+  pts.slice(1).flatMap(([x, y], i) => {
+    const [px, py] = pts[i];
+    const n = Math.max(1, Math.round(Math.hypot(x - px, y - py) / step));
+    return Array.from({ length: n }, (_, k): P => [px + ((x - px) * k) / n, py + ((y - py) * k) / n]);
+  });
+// Sorteio com semente: o desenho sai igual em todo build.
+let seed = 11;
+const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+// A pedra: curvas de nível em torno de um cume acima da borda.
+const contours = Array.from({ length: 7 }, (_, k) => {
+  const r = 110 + k * 40;
+  const pts = Array.from({ length: 61 }, (_, i) => {
+    const a = (i / 60) * Math.PI;
+    const wobble = 1 + 0.05 * Math.sin(3 * a + k * 0.8) + 0.03 * Math.sin(7 * a + k * 2.1);
+    return `${n1(455 + Math.cos(a) * r * 1.4 * wobble)} ${n1(-50 + Math.sin(a) * r * 0.78 * wobble)}`;
+  });
+  return `M${pts.join('L')}`;
+});
+
+const creekPts: P[] = [[-20, 300], [90, 285], [200, 322], [310, 312], [430, 280], [550, 296], [640, 320], [698, 400], [722, 500], [730, 610], [716, 720], [706, 820], [760, 900], [830, 940]];
+const roadPts: P[] = [[-20, 950], [180, 934], [420, 964], [640, 952], [830, 976]];
+const lawnPts: P[] = [[170, 430], [300, 385], [470, 372], [600, 378], [655, 470], [668, 600], [652, 740], [600, 840], [450, 880], [280, 872], [170, 800], [140, 620]];
+const creek = spline(creekPts);
+const road = spline(roadPts);
+const lawn = spline(lawnPts, true);
+
+// A mata: copas espalhadas pelas faixas livres, longe do riacho e umas das outras.
+const water = along(creekPts, 14);
+const zones = [
+  { x: 0, y: 196, w: 800, h: 80, n: 46 },
+  { x: 0, y: 340, w: 128, h: 560, n: 40 },
+  { x: 760, y: 420, w: 40, h: 400, n: 10 },
+  { x: 130, y: 880, w: 560, h: 34, n: 16 },
+  { x: 690, y: 240, w: 110, h: 130, n: 8 },
+];
+const trees: { x: number; y: number; r: number }[] = [];
+for (const z of zones) {
+  for (let tries = 0, placed = 0; placed < z.n && tries < z.n * 30; tries++) {
+    const t = { x: n1(z.x + rand() * z.w), y: n1(z.y + rand() * z.h), r: n1(9 + rand() * 8) };
+    const wet = water.some(([wx, wy]) => Math.hypot(wx - t.x, wy - t.y) < 30 + t.r);
+    const crowded = trees.some((o) => Math.hypot(o.x - t.x, o.y - t.y) < (o.r + t.r) * 0.82);
+    if (!wet && !crowded) trees.push(t), placed++;
+  }
+}
+
+// Caminho de pedras do quiosque até a água, com as luzes de um lado e do outro.
+const stones = along([[606, 398], [626, 376], [644, 356], [656, 342]], 13).map(([x, y], i) => ({
+  x: n1(x),
+  y: n1(y),
+  rot: Math.round(rand() * 80 - 40),
+  light: i % 2 === 0,
+  side: i % 4 === 0 ? 1 : -1,
+}));
+const palms: P[] = [[346, 438], [466, 452], [524, 572], [236, 604], [182, 518]];
+// Tufos de grama no gramado, fora das construções.
+const built: [number, number, number][] = [[385, 545, 150], [560, 445, 80], [300, 742, 140], [578, 645, 60]];
+let grass = '';
+for (let i = 0; i < 260; i++) {
+  const [x, y] = [n1(170 + rand() * 470), n1(400 + rand() * 450)];
+  if (built.every(([bx, by, br]) => Math.hypot(bx - x, by - y) > br)) grass += `M${x} ${y}l-3 -7m3 7l3 -6`;
+}
 ---
 
 <section id="tem" data-ground="day" class="py-28 lg:py-40">
-  <div class="wrap grid gap-x-10 gap-y-12 lg:grid-cols-12">
-    <div class="self-start lg:sticky lg:top-32 lg:col-span-4">
-      <h2 class="display-lg" data-lines>O que tem no sítio.</h2>
-      <p class="lede mt-6 max-w-[26rem] text-on-ground-soft" data-rise>
-        Da piscina ao riacho, do quiosque à horta: tudo isto faz parte do sítio.
+  <div class="wrap">
+    <div class="grid gap-x-10 gap-y-6 lg:grid-cols-12 lg:items-end">
+      <h2 class="display-lg lg:col-span-6" data-lines>O que tem no sítio.</h2>
+      <p class="lede text-on-ground-soft lg:col-span-5 lg:col-start-8" data-rise>
+        Da pedra à estrada, cada canto no seu lugar. A planta mostra onde fica; a foto mostra como é.
       </p>
     </div>
 
-    <div class="lg:col-span-7 lg:col-start-6">
+    <div class="plan mt-12 lg:mt-20" data-plan>
+      <figure class="plan-figure">
+        <div class="plan-map">
+          <svg viewBox="0 0 800 1000" class="plan-art" aria-hidden="true" focusable="false">
+            <defs>
+              <path id="plan-creek" d={creek}></path>
+              <path id="plan-road" d={road}></path>
+              <radialGradient id="plan-glow">
+                <stop offset="0" stop-color="var(--amber)" stop-opacity="0.95"></stop>
+                <stop offset="1" stop-color="var(--amber)" stop-opacity="0"></stop>
+              </radialGradient>
+              <symbol id="plan-palm" overflow="visible">
+                {[0, 51, 103, 154, 206, 257, 309].map((a) => <path d="M0 0Q7 -9 1 -19" transform={`rotate(${a})`} />)}
+              </symbol>
+            </defs>
+
+            <g data-fade>
+              <path d={`${contours.at(-1)}Z`} class="plan-rock"></path>
+              {contours.toReversed().map((d) => <path d={`${d}Z`} class="plan-tint" />)}
+            </g>
+            {contours.map((d) => <path d={d} class="plan-contour" data-draw />)}
+            <text x="455" y="182" text-anchor="middle" class="plan-label" data-fade>A PEDRA</text>
+
+            <path d={lawn} class="plan-lawn" data-fade></path>
+            <path d={grass} class="plan-grass" data-fade></path>
+            <circle r="150" cx={places[0].x} cy={places[0].y} fill="url(#plan-glow)" data-halo></circle>
+
+            <path d={creek} class="plan-bank" data-draw></path>
+            <path d={creek} class="plan-water" data-draw></path>
+            <path d={creek} class="plan-flow" data-fade></path>
+            <text class="plan-label plan-label-sm" data-fade>
+              <textPath href="#plan-creek" startOffset="14%"><tspan dy="40">RIACHO</tspan></textPath>
+            </text>
+
+            <path d={road} class="plan-road" data-draw></path>
+            <text class="plan-label plan-label-road" text-anchor="middle" data-fade>
+              <textPath href="#plan-road" startOffset="50%"><tspan dy="7">ROTA DA FERRADURA</tspan></textPath>
+            </text>
+
+            {trees.map((t) => <circle cx={t.x} cy={t.y} r={t.r} class="plan-tree" data-tree />)}
+
+            {/* Piscina: deque, tanque adulto, tanque infantil e ombrelones. */}
+            <g transform="translate(385 545) rotate(-10)">
+              <g data-pop>
+                <rect x="-125" y="-75" width="250" height="150" rx="12" class="plan-deck"></rect>
+                <rect x="-98" y="-48" width="124" height="88" rx="9" class="plan-pool"></rect>
+                <rect x="38" y="-48" width="58" height="88" rx="9" class="plan-pool"></rect>
+                <path d="M-78 -18q11 -8 22 0t22 0M-60 12q11 -8 22 0t22 0M52 -4q8 -6 16 0t16 0" class="plan-ripple"></path>
+                {[-74, -8, 58].map((x) => (
+                  <>
+                    <circle cx={x} cy="57" r="11" class="plan-umbrella" />
+                    <circle cx={x} cy="57" r="1.5" class="plan-dot" />
+                  </>
+                ))}
+              </g>
+            </g>
+
+            {/* Quiosque Nosso Cantinho: telhado de quatro águas visto de cima. */}
+            <g transform="translate(560 445) rotate(8)">
+              <g data-pop>
+                <rect x="-52" y="-52" width="104" height="104" rx="6" class="plan-roof"></rect>
+                <path d="M-52 -52L52 52M52 -52L-52 52" class="plan-ridge"></path>
+              </g>
+            </g>
+
+            {/* Casa: a faixa clara é a área gourmet, virada para a piscina. */}
+            <g transform="translate(300 742) rotate(-10)">
+              <g data-pop>
+                <rect x="-118" y="-66" width="236" height="132" rx="7" class="plan-veranda"></rect>
+                <path d="M-80 -66v28M-40 -66v28M0 -66v28M40 -66v28M80 -66v28" class="plan-ridge"></path>
+                <rect x="-118" y="-38" width="236" height="104" rx="7" class="plan-house"></rect>
+                <path d="M-118 -38L-66 14L-118 66M118 -38L66 14L118 66M-66 14H66" class="plan-ridge"></path>
+              </g>
+            </g>
+
+            {
+              stones.map((s) => (
+                <g data-stone>
+                  <ellipse cx={s.x} cy={s.y} rx="6.5" ry="4.5" transform={`rotate(${s.rot} ${s.x} ${s.y})`} class="plan-stone" />
+                  {s.light && <circle cx={s.x + 11 * s.side} cy={s.y + 8 * s.side} r="3" class="plan-light" />}
+                </g>
+              ))
+            }
+
+            {/* Parquinho: balanço e gangorra. */}
+            <g transform="translate(566 640)">
+              <g class="plan-play" data-pop>
+                <path d="M-24 14L-15 -14H15L24 14M-6 -14V3M6 -14V3M-10 3H-2M2 3H10"></path>
+                <path d="M34 12L70 -2M52 5V15"></path>
+              </g>
+            </g>
+
+            {palms.map(([x, y]) => <use href="#plan-palm" x={x} y={y} class="plan-palm" data-tree />)}
+          </svg>
+
+          {/* Sem JS os números só identificam os lugares; o script liga os botões como abas. */}
+          <div class="plan-pins" aria-hidden="true" data-plan-pins>
+            {
+              places.map((p, i) => (
+                <button
+                  type="button"
+                  id={`ponto-${i + 1}`}
+                  class="plan-pin"
+                  style={`left:${p.x / 8}%;top:${p.y / 10}%`}
+                  data-pin
+                  data-x={p.x}
+                  data-y={p.y}
+                  data-side={p.x > 440 ? 'left' : 'right'}
+                  disabled
+                >
+                  <span class="plan-pin-dot">{i + 1}</span>{' '}
+                  <span class="plan-pin-label">{p.name}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+        <figcaption class="mt-2 text-center text-[0.9375rem] text-on-ground-soft">Ilustração fora de escala.</figcaption>
+      </figure>
+
+      <div class="plan-stage">
+        <div class="mb-4 flex items-center justify-between gap-4" hidden data-plan-nav>
+          <p class="flex flex-col text-[0.9375rem] leading-snug text-on-ground-soft sm:flex-row sm:items-baseline sm:gap-2.5">
+            <span class="font-display text-[1.0625rem] text-on-ground tabular-nums" aria-hidden="true" data-plan-count>
+              1 / {places.length}
+            </span>
+            Escolha um número na planta
+          </p>
+          <div class="flex gap-2">
+            <button type="button" class="plan-step" aria-label="Lugar anterior" data-step="-1">
+              <ChevronLeft className="size-5" aria-hidden="true" />
+            </button>
+            <button type="button" class="plan-step" aria-label="Próximo lugar" data-step="1">
+              <ChevronRight className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <div class="plan-places">
+          {
+            places.map((p, i) => (
+              <article id={`lugar-${i + 1}`} class="plan-place" data-place>
+                <div class="plan-place-inner">
+                  <div class="plan-photo" data-place-photo>
+                    <Photo src={p.photo} alt={p.alt} sizes="(min-width: 1024px) 34vw, 92vw" />
+                  </div>
+                  <div class="mt-5 lg:mt-7" data-place-text>
+                    <h3 class="display-md">
+                      <span class="plan-place-n" aria-hidden="true">{i + 1}</span>
+                      {p.name}
+                    </h3>
+                    <p class="mt-2 max-w-[34ch] text-on-ground-soft">{p.detail}</p>
+                  </div>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-24 grid gap-x-16 gap-y-16 lg:mt-36 lg:grid-cols-2">
       {
         lists.map((list) => (
-          <>
-            {list.title && (
-              <h3 class="display-md mt-20 mb-8 lg:mt-28" data-lines>
-                {list.title}
-              </h3>
-            )}
+          <div>
+            <h3 class="display-md mb-6" data-lines>
+              {list.title}
+            </h3>
             <ul>
               {list.rows.map((row) => (
-                <li class="group relative grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[1.15fr_1fr] sm:items-baseline lg:py-6" data-row>
+                <li class="group relative grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[1fr_1fr] sm:items-baseline" data-row>
                   <i class="absolute inset-x-0 top-0 h-px origin-left bg-rule" aria-hidden="true" data-row-rule />
                   <span class="overflow-clip">
                     <span
-                      class="block font-display text-[clamp(1.375rem,1.1vw+1.05rem,2rem)] leading-[1.15] transition-[translate,color] duration-500 ease-out-expo group-hover:translate-x-2 group-hover:text-emph"
+                      class="block font-display text-[clamp(1.1875rem,0.6vw+1.05rem,1.5rem)] leading-[1.2] transition-[translate,color] duration-500 ease-out-expo group-hover:translate-x-2 group-hover:text-emph"
                       data-row-name
                     >
                       {row.name}
@@ -43,18 +322,477 @@ const lists = [
                 </li>
               ))}
             </ul>
-          </>
+          </div>
         ))
       }
     </div>
   </div>
 </section>
 
+<style is:global>
+  .plan {
+    --water: oklch(0.8 0.07 215);
+    --water-deep: oklch(0.7 0.1 225);
+    --leaf: oklch(0.8 0.075 145);
+    --leaf-deep: oklch(0.5 0.08 150);
+    --lawn: oklch(0.915 0.055 125);
+    --granite: oklch(0.88 0.03 70);
+    display: grid;
+    gap: 1.5rem;
+  }
+  .plan-map {
+    position: relative;
+    width: min(100%, 82svh * 0.8, 32rem);
+    margin-inline: auto;
+  }
+  /* As bordas somem aos poucos, como um recorte de um mapa maior. */
+  .plan-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    mask-image:
+      linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+      linear-gradient(to bottom, transparent, #000 7%, #000 94%, transparent);
+    mask-composite: intersect;
+  }
+  .plan-art * {
+    vector-effect: non-scaling-stroke;
+  }
+  .plan-rock {
+    fill: var(--granite);
+  }
+  .plan-tint {
+    fill: var(--ember);
+    fill-opacity: 0.055;
+  }
+  .plan-contour {
+    fill: none;
+    stroke: var(--ink);
+    stroke-opacity: 0.42;
+    stroke-width: 1;
+  }
+  .plan-label {
+    font-family: var(--font-sans);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    fill: var(--ink-soft);
+  }
+  .plan-label-sm {
+    font-size: 23px;
+  }
+  .plan-label-road {
+    font-size: 17px;
+    letter-spacing: 0.3em;
+  }
+  .plan-grass {
+    fill: none;
+    stroke: var(--leaf-deep);
+    stroke-opacity: 0.4;
+    stroke-width: 1;
+    stroke-linecap: round;
+  }
+  .plan-dot {
+    fill: var(--ink);
+  }
+  .plan-lawn {
+    fill: var(--lawn);
+  }
+  .plan-bank,
+  .plan-water,
+  .plan-flow,
+  .plan-road {
+    fill: none;
+    stroke-linecap: round;
+    vector-effect: none;
+  }
+  .plan-bank {
+    stroke: var(--ink);
+    stroke-opacity: 0.4;
+    stroke-width: 31;
+  }
+  .plan-water {
+    stroke: var(--water);
+    stroke-width: 28;
+  }
+  .plan-flow {
+    stroke: var(--cream);
+    stroke-width: 2.5;
+    stroke-dasharray: 12 24;
+    animation: plan-flow 2.8s linear infinite paused;
+  }
+  .plan.is-inview .plan-flow {
+    animation-play-state: running;
+  }
+  .plan-road {
+    stroke: var(--cream-dim);
+    stroke-width: 32;
+  }
+  .plan-tree {
+    fill: var(--leaf);
+    stroke: var(--leaf-deep);
+    stroke-opacity: 0.55;
+    stroke-width: 1;
+  }
+  .plan-palm {
+    fill: none;
+    stroke: var(--leaf-deep);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .plan-deck,
+  .plan-pool,
+  .plan-roof,
+  .plan-house,
+  .plan-veranda,
+  .plan-umbrella,
+  .plan-stone {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .plan-deck {
+    fill: var(--sand);
+  }
+  .plan-pool {
+    fill: var(--water-deep);
+  }
+  .plan-ripple {
+    fill: none;
+    stroke: var(--cream);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .plan-umbrella {
+    fill: var(--cream);
+  }
+  .plan-roof {
+    fill: var(--coral-deep);
+  }
+  .plan-house {
+    fill: var(--coral);
+  }
+  .plan-veranda {
+    fill: var(--cream);
+  }
+  .plan-ridge {
+    fill: none;
+    stroke: var(--ink);
+    stroke-opacity: 0.55;
+    stroke-width: 1;
+  }
+  .plan-stone {
+    fill: var(--cream-dim);
+    stroke-width: 1;
+  }
+  .plan-light {
+    fill: var(--amber);
+    stroke: var(--ink);
+    stroke-width: 0.75;
+  }
+  .plan-play {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @keyframes plan-flow {
+    to {
+      stroke-dashoffset: -72;
+    }
+  }
+
+  /* ── Pontos numerados ── */
+  .plan-pins {
+    position: absolute;
+    inset: 0;
+  }
+  .plan-pin {
+    position: absolute;
+    width: 2rem;
+    height: 2rem;
+    margin: -1rem 0 0 -1rem;
+    border-radius: 999px;
+  }
+  /* Área de toque de 48px em volta do disco de 32px. */
+  .plan-pin::before {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+    border-radius: inherit;
+  }
+  .plan-pin:disabled {
+    cursor: default;
+  }
+  .plan-pin-dot {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 1.5px solid var(--ink);
+    border-radius: inherit;
+    background: var(--cream);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    line-height: 1;
+    box-shadow: 0 6px 14px -6px rgb(11 37 25 / 0.5);
+    transition:
+      background-color 0.4s var(--ease-out-expo),
+      scale 0.5s var(--ease-out-expo);
+  }
+  .plan-pin:hover .plan-pin-dot,
+  .plan-pin:focus-visible .plan-pin-dot {
+    scale: 1.12;
+  }
+  /* A borda mais grossa marca a aba ativa também no modo de alto contraste. */
+  .plan-pin[aria-selected='true'] .plan-pin-dot {
+    border-width: 2.5px;
+    background: var(--coral);
+    scale: 1.18;
+  }
+  .plan-pin-label {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 0.6rem);
+    translate: -0.4rem -50%;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--cream);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.3s,
+      translate 0.5s var(--ease-out-expo);
+  }
+  .plan-pin[data-side='left'] .plan-pin-label {
+    right: calc(100% + 0.6rem);
+    left: auto;
+    translate: 0.4rem -50%;
+  }
+  .plan-pin:hover .plan-pin-label,
+  .plan-pin:focus-visible .plan-pin-label,
+  .plan-pin[aria-selected='true'] .plan-pin-label {
+    translate: 0 -50%;
+    opacity: 1;
+  }
+  .plan-pin[aria-selected='true'] {
+    z-index: 1;
+  }
+  .plan-pin:hover,
+  .plan-pin:focus-visible {
+    z-index: 2;
+  }
+
+  /* ── Lugares ── */
+  .plan-photo {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--sand);
+  }
+  .plan-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .plan-place + .plan-place {
+    margin-top: 3rem;
+  }
+  /* Sem JS o número liga o lugar ao ponto da planta; com JS quem faz isso é o ponto aceso. */
+  .plan-place-n {
+    margin-right: 0.35em;
+    color: var(--emph);
+  }
+  html.js .plan-place-n {
+    display: none;
+  }
+  .plan-step {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    transition:
+      background-color 0.4s var(--ease-out-expo),
+      color 0.4s var(--ease-out-expo);
+  }
+  .plan-step:hover {
+    background: var(--ink);
+    color: var(--cream);
+  }
+  /* Com JS: um lugar por vez, todos na mesma célula para a troca não mexer na altura. */
+  html.js .plan-places {
+    display: grid;
+  }
+  html.js .plan-place {
+    grid-area: 1 / 1;
+    margin-top: 0;
+  }
+  /* Até o script assumir (ele usa hidden="until-found"), só o primeiro aparece. */
+  html.js .plan:not(.is-live) .plan-place:not(:first-child) {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .plan {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      column-gap: 4rem;
+    }
+    .plan-map {
+      width: min(100%, 82svh * 0.8, 42rem);
+    }
+    .plan-photo {
+      aspect-ratio: 4 / 3;
+    }
+    .plan-pin {
+      width: 2.25rem;
+      height: 2.25rem;
+      margin: -1.125rem 0 0 -1.125rem;
+    }
+    .plan-pin-dot {
+      font-size: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plan-flow {
+      animation: none;
+    }
+  }
+</style>
+
 <script>
   import { gsap, mm, MOTION } from '@/scripts/motion';
 
-  // Cada linha se desenha quando chega: o fio corre, o nome sobe, o detalhe aparece.
+  const plan = document.querySelector<HTMLElement>('[data-plan]')!;
+  const pinBox = plan.querySelector<HTMLElement>('[data-plan-pins]')!;
+  const pins = [...plan.querySelectorAll<HTMLButtonElement>('[data-pin]')];
+  const panels = [...plan.querySelectorAll<HTMLElement>('[data-place]')];
+  const nav = plan.querySelector<HTMLElement>('[data-plan-nav]')!;
+  const count = plan.querySelector<HTMLElement>('[data-plan-count]')!;
+  const halo = plan.querySelector<SVGCircleElement>('[data-halo]')!;
+  const motion = window.matchMedia(MOTION);
+  let active = 0;
+  let swap: gsap.core.Timeline | undefined;
+
+  // Só o lugar ativo fica à mostra; os outros continuam achados pela busca do navegador.
+  const settle = () =>
+    panels.forEach((panel, i) => {
+      if (i === active) return;
+      panel.setAttribute('hidden', 'until-found');
+      panel.removeAttribute('tabindex');
+    });
+
+  const select = (index: number, focus = false) => {
+    const next = (index + pins.length) % pins.length;
+    swap?.progress(1); // termina a troca anterior antes de começar outra
+    const from = panels[active];
+    const to = panels[next];
+    active = next;
+    pins.forEach((pin, i) => {
+      pin.setAttribute('aria-selected', String(i === next));
+      pin.tabIndex = i === next ? 0 : -1;
+    });
+    if (focus) pins[next].focus();
+    count.textContent = `${next + 1} / ${pins.length}`;
+    to.removeAttribute('hidden');
+    to.tabIndex = 0;
+    const spot = { cx: pins[next].dataset.x!, cy: pins[next].dataset.y! };
+
+    if (!motion.matches || from === to) {
+      gsap.set(halo, { attr: spot });
+      gsap.set(to.querySelector('[data-place-text]'), { opacity: 1 });
+      settle();
+      return;
+    }
+    // O foco de luz viaja até o ponto; a foto nova sobe por cima da antiga.
+    gsap.to(halo, { attr: spot, duration: 0.9 });
+    gsap.set(from, { zIndex: 0 });
+    gsap.set(to, { zIndex: 1 });
+    gsap.set(to.querySelector('[data-place-text]'), { opacity: 1 });
+    swap = gsap
+      .timeline({ onComplete: settle })
+      .to(from.querySelector('[data-place-text]'), { opacity: 0, duration: 0.2, ease: 'none' }, 0)
+      .fromTo(
+        to.querySelector('[data-place-photo]'),
+        { clipPath: 'inset(100% 0% 0% 0% round 14px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 14px)', duration: 0.9 },
+        0,
+      )
+      .fromTo(to.querySelector('img'), { scale: 1.25 }, { scale: 1, duration: 1.2 }, 0)
+      .fromTo(
+        to.querySelectorAll('[data-place-text] > *'),
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.6, stagger: 0.06 },
+        0.15,
+      );
+  };
+
+  // No celular o cartão fica abaixo da planta: o toque num número rola a página até ele.
+  const stage = plan.querySelector<HTMLElement>('.plan-stage')!;
+  const reveal = () => {
+    if (window.matchMedia('(min-width: 64rem)').matches) return; // lado a lado: já está à vista
+    const below = stage.getBoundingClientRect().bottom - window.innerHeight + 96; // 96px: folga do botão fixo
+    if (below <= 0) return;
+    if (window.lenis) window.lenis.scrollTo(window.scrollY + below);
+    else window.scrollBy({ top: below, behavior: motion.matches ? 'smooth' : 'auto' });
+  };
+
+  pinBox.removeAttribute('aria-hidden');
+  pinBox.setAttribute('role', 'tablist');
+  pinBox.setAttribute('aria-label', 'Lugares do sítio');
+  pins.forEach((pin, i) => {
+    pin.disabled = false;
+    pin.setAttribute('role', 'tab');
+    pin.addEventListener('click', () => {
+      select(i);
+      reveal();
+    });
+  });
+  panels.forEach((panel, i) => {
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', pins[i].id);
+    // A busca do navegador abriu um lugar oculto: a aba acompanha.
+    panel.addEventListener('beforematch', () => select(i));
+  });
+  // Setas andam entre os pontos e já trocam o lugar (a seleção segue o foco).
+  pinBox.addEventListener('keydown', (event) => {
+    const to = { ArrowRight: active + 1, ArrowDown: active + 1, ArrowLeft: active - 1, ArrowUp: active - 1, Home: 0, End: pins.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    select(to, true);
+  });
+  nav.hidden = false;
+  nav.querySelectorAll<HTMLElement>('[data-step]').forEach((button) =>
+    button.addEventListener('click', () => select(active + Number(button.dataset.step))),
+  );
+  plan.classList.add('is-live');
+  select(0);
+
+  // A água só corre enquanto a planta está na tela.
+  new IntersectionObserver(([entry]) => plan.classList.toggle('is-inview', entry.isIntersecting)).observe(plan);
+
   mm.add(MOTION, () => {
+    // A planta se desenha uma vez: a pedra, a mata, a água, as construções e, por fim, os pontos.
+    gsap
+      .timeline({ scrollTrigger: { trigger: '.plan-map', start: 'top 72%' } })
+      .from('.plan-art [data-fade]', { opacity: 0, duration: 1.2, ease: 'power1.out' }, 0)
+      .from('.plan-contour', { drawSVG: 0, duration: 1.8, stagger: 0.08, ease: 'power2.inOut' }, 0)
+      .from('.plan-bank, .plan-water, .plan-road', { drawSVG: 0, duration: 1.8, ease: 'power2.inOut' }, 0.2)
+      .from('.plan-art [data-tree]', { scale: 0, transformOrigin: '50% 50%', duration: 0.7, stagger: { amount: 1.1, from: 'random' } }, 0.3)
+      .from('.plan-art [data-pop]', { scale: 0.7, opacity: 0, transformOrigin: '50% 50%', duration: 0.9, stagger: 0.12 }, 0.9)
+      .from('.plan-art [data-stone]', { opacity: 0, duration: 0.3, stagger: 0.07, ease: 'none' }, 1.5)
+      .from(halo, { opacity: 0, duration: 0.9, ease: 'none' }, 1.7)
+      // O GSAP anima o botão; as transições de CSS ficam no disco de dentro, para um não brigar com o outro.
+      .from(pins, { scale: 0, duration: 0.7, stagger: 0.07, clearProps: 'transform' }, 1.6);
+
+    // Cada linha das listas se desenha quando chega: o fio corre, o nome sobe, o detalhe aparece.
     gsap.utils.toArray<HTMLElement>('[data-row]').forEach((row) => {
       gsap
         .timeline({ scrollTrigger: { trigger: row, start: 'top 92%' } })
