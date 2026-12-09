@@ -21,7 +21,7 @@ Site do Sítio Recanto dos Amigos, sítio para alugar em Buenos Aires, interior 
 
 ## Positioning
 
-Um sítio entre a pedra e o rio: riacho no quintal com caminho de pedras iluminado, a pedra de granito de pano de fundo, piscina adulto e infantil, quiosque com churrasqueira (Nosso Cantinho) e uma casa com duas suítes novas. A vista da pedra e o acesso ao rio são o diferencial citado pelos próprios hóspedes.
+Um sítio com a montanha de vista e o rio no quintal: riacho no quintal com caminho de pedras iluminado, a montanha de granito de pano de fundo, piscina adulto e infantil, quiosque com churrasqueira (Nosso Cantinho) e uma casa com duas suítes novas. A vista da montanha e o acesso ao rio são o diferencial citado pelos próprios hóspedes.
 
 ## Operating Context
 

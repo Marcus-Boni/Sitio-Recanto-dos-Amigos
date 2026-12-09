@@ -75,7 +75,7 @@ export default function Lightbox({ items }: { items: LightboxItem[] }) {
           </DialogClose>
         </div>
 
-        <div className="relative grid min-h-0 place-items-center overflow-hidden px-4 sm:px-16">
+        <div className="relative min-h-0 overflow-hidden">
           <AnimatePresence initial={false} custom={direction}>
             {item && (
               <motion.img
@@ -101,7 +101,8 @@ export default function Lightbox({ items }: { items: LightboxItem[] }) {
                   if (info.offset.x < -70) step(1);
                   else if (info.offset.x > 70) step(-1);
                 }}
-                className="col-start-1 row-start-1 max-h-full w-auto max-w-full cursor-grab rounded-[10px] object-contain active:cursor-grabbing"
+                // Absoluta: max-h/max-w resolvem contra a área definida, não contra uma trilha auto que cresce com a foto.
+                className="absolute inset-y-0 inset-x-4 m-auto h-auto max-h-full w-auto max-w-[calc(100%-2rem)] cursor-grab rounded-[10px] active:cursor-grabbing sm:inset-x-16 sm:max-w-[calc(100%-8rem)]"
                 draggable={false}
               />
             )}
