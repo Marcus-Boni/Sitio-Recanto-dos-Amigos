@@ -39,10 +39,23 @@ export const nav = [
 ] as const;
 
 // Formas de alugar (PRODUCT.md). As condições de cada uma são combinadas pelo WhatsApp.
+// Cada uma abre o WhatsApp com a mensagem já no assunto.
 export const modalities = [
-  { name: 'Day use', detail: 'Para passar só o dia no sítio.' },
-  { name: 'Pernoite ou fim de semana', detail: 'Dormindo na casa, com as duas suítes.' },
-  { name: 'Eventos', detail: 'Com as condições combinadas pelo WhatsApp.' },
+  {
+    name: 'Day use',
+    detail: 'Para passar só o dia no sítio.',
+    whatsapp: whatsappLink('Olá! Vi o site e gostaria de consultar datas e valores para um day use no Sítio Recanto dos Amigos.'),
+  },
+  {
+    name: 'Pernoite ou fim de semana',
+    detail: 'Dormindo na casa, com as duas suítes.',
+    whatsapp: whatsappLink('Olá! Vi o site e gostaria de consultar datas e valores para um pernoite ou fim de semana no Sítio Recanto dos Amigos.'),
+  },
+  {
+    name: 'Eventos',
+    detail: 'Com as condições combinadas pelo WhatsApp.',
+    whatsapp: whatsappLink('Olá! Vi o site e gostaria de consultar datas e condições para um evento no Sítio Recanto dos Amigos.'),
+  },
 ] as const;
 
 // O que o site não publica porque o dono ainda não decidiu (PRODUCT.md). Agentes leem isto
