@@ -15,7 +15,7 @@ import piscinaPedra from '@/assets/photos/piscina-pedra.jpg';
 const amenity = (name: string) => amenities.find((a) => a.name === name)!;
 
 // x e y em unidades do desenho (800 × 1000). Ilustração fora de escala: a ordem
-// estrada → casa → piscina → quiosque → pedra vem das fotos e da imagem de satélite;
+// estrada → casa → piscina → quiosque → montanha vem das fotos e da imagem de satélite;
 // o traçado do riacho é esquemático. Para corrigir um ponto, basta mudar x e y aqui.
 const places = [
   {
@@ -35,9 +35,9 @@ const places = [
     x: 455,
     y: 96,
     photo: piscinaPedra,
-    alt: 'Piscina com ombrelones, o quiosque e a pedra ao fundo',
-    name: 'A pedra',
-    detail: 'O paredão de granito por trás da mata, pano de fundo da piscina e do quiosque.',
+    alt: 'Piscina com ombrelones, o quiosque e a montanha ao fundo',
+    name: 'A montanha',
+    detail: 'A montanha de granito por trás da mata, pano de fundo da piscina e do quiosque.',
   },
 ];
 
@@ -73,7 +73,7 @@ const along = (pts: P[], step: number) =>
 let seed = 11;
 const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
-// A pedra: curvas de nível em torno de um cume acima da borda.
+// A montanha: curvas de nível em torno de um cume acima da borda.
 const contours = Array.from({ length: 7 }, (_, k) => {
   const r = 110 + k * 40;
   const pts = Array.from({ length: 61 }, (_, i) => {
@@ -133,7 +133,7 @@ for (let i = 0; i < 260; i++) {
     <div class="grid gap-x-10 gap-y-6 lg:grid-cols-12 lg:items-end">
       <h2 class="display-lg lg:col-span-6" data-lines>O que tem no sítio.</h2>
       <p class="lede text-on-ground-soft lg:col-span-5 lg:col-start-8" data-rise>
-        Da pedra à estrada, cada canto no seu lugar. A planta mostra onde fica; a foto mostra como é.
+        Da montanha à estrada, cada canto no seu lugar. A planta mostra onde fica; a foto mostra como é.
       </p>
     </div>
 
@@ -779,7 +779,7 @@ for (let i = 0; i < 260; i++) {
   new IntersectionObserver(([entry]) => plan.classList.toggle('is-inview', entry.isIntersecting)).observe(plan);
 
   mm.add(MOTION, () => {
-    // A planta se desenha uma vez: a pedra, a mata, a água, as construções e, por fim, os pontos.
+    // A planta se desenha uma vez: a montanha, a mata, a água, as construções e, por fim, os pontos.
     gsap
       .timeline({ scrollTrigger: { trigger: '.plan-map', start: 'top 72%' } })
       .from('.plan-art [data-fade]', { opacity: 0, duration: 1.2, ease: 'power1.out' }, 0)

@@ -87,7 +87,7 @@ export const amenities = [
 export const activities = [
   { name: 'Trilhas na mata', detail: 'Caminhos ao redor do sítio, entre a fauna e a flora da região.' },
   { name: 'Observação de aves', detail: 'O melhor horário é logo ao amanhecer.' },
-  { name: 'Fotografia de paisagem', detail: 'A pedra e a mata rendem foto a qualquer hora.' },
+  { name: 'Fotografia de paisagem', detail: 'A montanha e a mata rendem foto a qualquer hora.' },
   { name: 'Acampamento noturno', detail: 'Uma noite rústica sob as estrelas.' },
 ] as const;
 

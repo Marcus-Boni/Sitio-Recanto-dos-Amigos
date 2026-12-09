@@ -29,7 +29,7 @@ export const pages: Page[] = [
     description:
       'O Sítio Recanto dos Amigos fica em Buenos Aires, interior de Guarapari (ES). Aluga para day use, pernoite, fim de semana e eventos.',
     heading: 'Sobre o Sítio Recanto dos Amigos',
-    lede: 'Um sítio para alugar em Buenos Aires, no interior de Guarapari (ES), com a mata em volta e uma pedra de granito de pano de fundo.',
+    lede: 'Um sítio para alugar em Buenos Aires, no interior de Guarapari (ES), com a mata em volta e uma montanha de granito de pano de fundo.',
     body: [
       {
         p: 'O Sítio Recanto dos Amigos recebe famílias e grupos de amigos que querem passar um dia ou um fim de semana na natureza. O riacho corre no quintal, com um caminho de pedras iluminado até a água, e a piscina, o quiosque com churrasqueira e o gramado ficam todos no mesmo terreno.',
