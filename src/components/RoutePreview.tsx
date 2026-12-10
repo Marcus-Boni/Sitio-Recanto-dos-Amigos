@@ -53,6 +53,8 @@ export default function RoutePreview({ place, destination, presets, links, child
   const [denied, setDenied] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const busy = status === 'locating' || status === 'routing';
+  // Com uma rota pronta na tela, a lista também oferece voltar para "minha casa".
+  const offerHome = trip !== null && trip.id !== 'me' && !denied;
 
   function show(id: string, from: string, route: Route) {
     setMapFailed(false);
@@ -226,11 +228,11 @@ export default function RoutePreview({ place, destination, presets, links, child
           </a>
         </p>
 
-        {presets.length || trip ? (
+        {presets.length || offerHome ? (
           <>
             <p className="mt-7 text-sm font-semibold">{denied ? 'Pontos de partida' : 'Ou saindo de'}</p>
             <ul className="mt-2 divide-y divide-rule border-y border-rule">
-              {trip && trip.id !== 'me' && !denied ? (
+              {offerHome ? (
                 <li>
                   <button type="button" onClick={locate} disabled={busy} className={row}>
                     <LocateFixed className="size-4 shrink-0" aria-hidden />

@@ -163,10 +163,10 @@ function createFlight(map: MapLibreMap, route: Route, car: Marker, ui: FlightUi)
 
   /** A rota inteira em quadro. Depois do voo, olhando da origem para o destino; parada, com o norte para cima. */
   function frameAll(durationMs: number, bearing = trackBearing(track, 0.5, 0.5)) {
-    const side = Math.min(64, map.getContainer().clientWidth * 0.14);
     map.fitBounds(bounds, {
-      // Embaixo fica a barra de controles: a partida não pode sumir atrás dela.
-      padding: { top: side, right: side, left: side, bottom: side + 56 },
+      // Folga para o rótulo do sítio não ser cortado na borda e, embaixo, para a barra de
+      // controles não cobrir a partida.
+      padding: { top: 72, right: 76, left: 76, bottom: 88 },
       pitch: 45,
       bearing,
       duration: durationMs,
