@@ -55,6 +55,7 @@ const graph = [
     description: site.description,
     keywords: 'sítio para alugar, Guarapari, piscina, churrasqueira, riacho',
     url: base.href,
+    logo: new URL('/icon-512.png', base).href,
     telephone: site.phoneE164,
     image: [og, await absolute(piscina, 1200), await absolute(quiosque, 1200)],
     address: {
@@ -114,6 +115,8 @@ const graph = [
     <meta name="color-scheme" content="only light" />
     {/* Diz ao is-agentic.com que tipo de site é este (um negócio local), para escolher as checagens certas. */}
     <meta name="is-agentic-site-type" content="business" />
+    {/* O Google pede ícone de busca em múltiplo de 48 px: o .ico traz 48 e 96; mesmo desenho do SVG. */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48 96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
