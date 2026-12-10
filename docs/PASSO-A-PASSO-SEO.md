@@ -46,6 +46,16 @@ O Bing alimenta o **ChatGPT**, o **Copilot** e a Alexa. Depois do passo 1, aqui 
 3. Coloque `https://sitiorecantodosamigos.com.br` e salve.
 4. Confira se o **telefone** está igual ao do site: **(27) 99927-9173**, e se o **endereço** bate (Buenos Aires, Rota da Ferradura, Guarapari – ES). Nome, endereço e telefone iguais em todo lugar ajudam o Google a confiar no sítio.
 5. Peça aos próximos hóspedes que deixem avaliação no Google. Avaliações frequentes pesam mais que muitas antigas.
+6. Responda às avaliações, inclusive às antigas. O Google conta isso como perfil ativo.
+
+**Para deixar a força do perfil no máximo:** clique no círculo **Força do perfil** (no quadro "Sua empresa no Google"); ele lista o que falta. O que costuma faltar:
+
+- **Categoria:** "temporada" não é aceito. Use **Chalé** como principal e tente "eventos" como adicional.
+- **Descrição:** perfis de hospedagem não têm esse campo; o Google escreve o resumo. Preencha os **detalhes do hotel** no lugar (comodidades e políticas).
+- **Fotos:** foto de capa (piscina com a montanha) e foto da fachada; o logotipo é opcional.
+- **Contato:** WhatsApp em **Chat** e o Instagram em **Perfis de redes sociais**.
+- **Serviços:** Day use, Pernoite/fim de semana e Eventos.
+- **Ativo:** um **Post** de vez em quando e resposta a todas as avaliações.
 
 ---
 
