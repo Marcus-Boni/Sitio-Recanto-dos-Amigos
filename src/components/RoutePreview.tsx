@@ -132,7 +132,7 @@ export default function RoutePreview({ place, destination, presets, links, child
     locating: 'Aguardando a sua localização…',
     routing: 'Calculando o caminho…',
     denied: `Sem a localização, tudo bem. ${fallback}`,
-    unavailable: `Este aparelho não informou a localização. ${fallback}`,
+    unavailable: `A localização deste aparelho parece desligada ou não respondeu. ${fallback}`,
     failed: `Não deu para calcular o caminho agora. ${fallback}`,
   }[status];
 
