@@ -6,7 +6,7 @@
 // sair do aparelho, vai no corpo de um POST para a função do próprio site e não é guardada em
 // lugar nenhum (nem localStorage): vive só na memória desta página.
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowUpRight, LocateFixed, Play } from 'lucide-react';
+import { ArrowUpRight, LoaderCircle, LocateFixed, Play } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import type { Preset, StoredRoute } from '@/data/routes';
 import { formatDuration, formatKm, roundCoord, type Route } from '@/lib/route';
@@ -62,15 +62,20 @@ export default function RoutePreview({ place, destination, presets, links, child
     setStatus('idle');
   }
 
-  // O mapa abre no palco, que pode ter ficado para cima de quem tocou num ponto da lista.
-  useEffect(() => {
+  // O mapa e os avisos saem no palco, que pode ter ficado para cima de quem tocou num ponto da lista.
+  function reveal() {
     const element = stage.current;
-    if (!trip || !element) return;
-    element.focus({ preventScroll: true });
+    if (!element) return;
     const { top, bottom } = element.getBoundingClientRect();
     if (top >= 88 && bottom <= window.innerHeight) return;
     if (window.lenis) window.lenis.scrollTo(element, { offset: -88 });
     else element.scrollIntoView({ block: 'start' });
+  }
+
+  useEffect(() => {
+    if (!trip) return;
+    stage.current?.focus({ preventScroll: true });
+    reveal();
   }, [trip]);
 
   function locate() {
@@ -115,6 +120,7 @@ export default function RoutePreview({ place, destination, presets, links, child
       show(preset.id, `${preset.name} (${preset.detail})`, route);
     } catch {
       setStatus('failed');
+      if (!trip) reveal();
     }
   }
 
@@ -147,16 +153,24 @@ export default function RoutePreview({ place, destination, presets, links, child
             {children}
             <div className="absolute inset-0 flex flex-col items-start justify-end gap-3 bg-linear-to-t from-night/90 via-night/35 to-transparent p-5 sm:p-7">
               {denied ? null : (
+                // Ocupado, o botão diz o que está esperando. aria-disabled (e não disabled) para o
+                // foco do teclado não se perder enquanto isso.
                 <button
                   type="button"
-                  onClick={locate}
-                  disabled={busy}
+                  onClick={busy ? undefined : locate}
+                  aria-disabled={busy}
                   className={`${buttonVariants({ variant: 'cta', size: 'pill' })} [html:not(.js)_&]:hidden`}
                 >
-                  <LocateFixed aria-hidden />
-                  Ver o caminho da minha casa
+                  {busy ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden /> : <LocateFixed aria-hidden />}
+                  {busy ? message : 'Ver o caminho da minha casa'}
                 </button>
               )}
+              {/* O aviso aparece aqui, junto do botão que a pessoa tocou. Leitor de tela ouve a cópia do painel. */}
+              {message && !busy ? (
+                <p aria-hidden className="max-w-md rounded-lg bg-night/85 px-3.5 py-2.5 text-sm font-medium text-cream">
+                  {message}
+                </p>
+              ) : null}
             </div>
           </>
         ) : mapFailed ? (
@@ -214,7 +228,8 @@ export default function RoutePreview({ place, destination, presets, links, child
             </>
           )}
           {message ? (
-            <p className="mt-3 font-medium" role={status === 'failed' ? 'alert' : undefined}>
+            // Sem mapa aberto o aviso já está no palco: aqui fica só para o leitor de tela.
+            <p className={trip ? 'mt-3 font-medium' : 'sr-only'} role={status === 'failed' ? 'alert' : undefined}>
               {message}
             </p>
           ) : null}
