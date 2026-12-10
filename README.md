@@ -24,6 +24,8 @@ npm run dev      # http://localhost:4321
 | `npm run check` | Checagem de tipos do Astro |
 | `npm run build` | Gera o site estático em `dist/` |
 | `npm run preview` | Serve o build localmente |
+| `npm test` | Testes da rota e da função `/api/rota` (sem rede) |
+| `npm run routes` | Regera as rotas dos pontos de partida prontos (pede `GEOAPIFY_API_KEY`) |
 
 ## Onde mexer
 
@@ -39,6 +41,27 @@ npm run dev      # http://localhost:4321
 Hospedado na [Netlify](https://www.netlify.com). O `netlify.toml` define o build (`npm run build`, pasta `dist/`), a versão do Node, os cabeçalhos de segurança e o cache longo dos arquivos em `/_astro/`. Cada push no branch de produção publica o site.
 
 Domínio: [sitiorecantodosamigos.com.br](https://sitiorecantodosamigos.com.br), registrado no registro.br, com DNS na Netlify. O `site` no `astro.config.mjs` usa esse endereço para gerar o canonical e a imagem de compartilhamento (prévia no WhatsApp); se o domínio mudar, troque lá.
+
+## O caminho até o sítio (mapa 3D)
+
+A seção "Como chegar" mostra o caminho de carro até o sítio num mapa em 3D, com distância e tempo. O mapa (MapLibre) só é baixado quando a pessoa toca num botão.
+
+| Peça | Onde | O que faz |
+| :-- | :-- | :-- |
+| Painel e mapa | `src/components/RoutePreview.tsx`, `RouteFlight.tsx` | O painel em texto funciona sem o mapa; o mapa faz o voo pela rota. |
+| Função | `netlify/functions/rota.ts` | `POST /api/rota`: recebe a posição já arredondada (cerca de 100 m) e pede a rota à Geoapify. Não guarda nem registra nada. |
+| Pontos de partida prontos | `departures` em `src/data/site.ts`, rotas em `src/data/routes.json` | Para quem não informa a localização. |
+| Destino | `site.geo` em `src/data/site.ts` | Fonte única: links, JSON-LD e rota saem daqui. |
+
+Serviços: rota da [Geoapify](https://www.geoapify.com/), mapa da [OpenFreeMap](https://openfreemap.org) e relevo da [Mapterhorn](https://mapterhorn.com). Só a Geoapify pede chave. Ela fica na variável `GEOAPIFY_API_KEY` da Netlify (escopo Functions) e nunca entra no repositório nem no navegador.
+
+Se mudar um ponto de partida ou o ponto do sítio, regere as rotas prontas e faça o commit do `routes.json`:
+
+```powershell
+$env:GEOAPIFY_API_KEY = 'sua-chave'; npm run routes
+```
+
+O `astro dev` não aplica os cabeçalhos do `netlify.toml` nem roda a função: o CSP e a rota a partir da localização só se testam numa prévia de deploy da Netlify. Trocar de serviço de mapa exige liberar o host novo no CSP do `netlify.toml` e atualizar a página de Privacidade.
 
 ## Buscadores e agentes de IA
 

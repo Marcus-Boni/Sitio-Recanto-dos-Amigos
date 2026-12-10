@@ -180,6 +180,11 @@
       scroll-behavior: auto;
     }
   }
+  /* Créditos do mapa 3D ("Como chegar"): fundo claro e texto escuro, sempre legíveis sobre o mapa. */
+  .maplibregl-ctrl-attrib,
+  .maplibregl-ctrl-attrib a {
+    @apply bg-cream! text-ink!;
+  }
 }
 
 @utility wrap {

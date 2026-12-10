@@ -29,15 +29,21 @@
   to = "/privacidade/"
   status = 301
 
+# O mapa 3D de "Como chegar" (MapLibre) é o único que sai do próprio site, e só para dois hosts:
+#   tiles.openfreemap.org  estilo, pedaços do mapa, letras e ícones
+#   tiles.mapterhorn.com   relevo
+# A rota passa pela função /api/rota ('self'); o navegador nunca fala com o serviço de rota.
+# worker-src 'self': o worker do MapLibre é servido de /_astro/. img-src blob: é exigência dele.
+# geolocation=(self): a localização só é pedida no clique de "Ver o caminho da minha casa".
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://tiles.openfreemap.org https://tiles.mapterhorn.com; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(self), payment=(), usb=()"
 
 # Arquivos do build com hash no nome: nunca mudam, podem ficar em cache por um ano.
 [[headers]]

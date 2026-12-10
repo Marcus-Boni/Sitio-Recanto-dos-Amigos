@@ -1,5 +1,6 @@
 // Páginas de apoio: sobre, contato e privacidade. O mesmo conteúdo vira HTML ([pagina].astro)
 // e Markdown para agentes ([pagina].md.ts). Só fatos de site.ts e do PRODUCT.md, nada inventado.
+import { presets } from '@/data/routes';
 import { activities, amenities, houseFeatures, modalities, site, unpublished } from '@/data/site';
 
 export type Item = string | { label?: string; text: string; href?: string };
@@ -76,9 +77,13 @@ export const pages: Page[] = [
       },
       {
         ul: [
-          { text: 'Abrir no Google Maps', href: site.mapsLink },
+          { text: 'Traçar a rota no Google Maps', href: site.mapsDirections },
+          { text: 'Traçar a rota no Waze', href: site.wazeLink },
           { text: 'Pedir a localização pelo WhatsApp', href: site.whatsappLocation },
         ],
+      },
+      {
+        p: 'Na página inicial, a seção "Como chegar" mostra uma prévia do caminho de carro num mapa em 3D, com a distância e o tempo estimado, sem trânsito. Para dirigir, use o Google Maps ou o Waze.',
       },
       { h2: 'E-mail' },
       { p: 'O sítio não tem e-mail de atendimento. Use o WhatsApp ou o telefone.' },
@@ -90,21 +95,39 @@ export const pages: Page[] = [
     nav: 'Privacidade',
     title: `Política de privacidade | ${site.name}`,
     description:
-      'Como o site do Sítio Recanto dos Amigos trata dados: sem formulário, sem cadastro, sem cookies próprios e sem ferramentas de rastreamento.',
+      'Como o site do Sítio Recanto dos Amigos trata dados: sem formulário, sem cadastro, sem cookies próprios e sem ferramentas de rastreamento. A localização só é usada se você pedir o caminho até o sítio.',
     heading: 'Política de privacidade',
-    lede: 'Este site só apresenta o sítio. Ele não tem formulário, cadastro, login nem pagamento, e não usa cookies próprios, ferramentas de análise ou anúncios.',
+    lede: 'Este site só apresenta o sítio. Ele não tem formulário, cadastro, login nem pagamento, e não usa cookies próprios, ferramentas de análise ou anúncios. O único dado pessoal que ele pode pedir é a sua localização, e só se você tocar no botão que mostra o caminho até o sítio.',
     body: [
       { h2: 'O que a hospedagem registra' },
       {
         p: 'O site é hospedado na Netlify. Como todo servidor, ela registra dados técnicos de cada acesso, como endereço IP, navegador e página pedida, para entregar o site e protegê-lo contra abuso. Esses registros seguem a política de privacidade da Netlify.',
       },
+      { h2: 'O caminho até o sítio e a sua localização' },
+      {
+        p: `Na seção "Como chegar", o botão "Ver o caminho da minha casa" pede a localização do seu aparelho. O pedido só acontece quando você toca no botão, nunca ao abrir a página, e o site não pede de novo se você negar. Sem a localização, dá para ${presets.length ? `escolher um ponto de partida pronto, como ${presets[0]!.name}, ou ` : ''}abrir o caminho no Google Maps ou no Waze.`,
+      },
+      {
+        p: 'O que é coletado: a latitude e a longitude do aparelho, arredondadas para cerca de 100 metros antes de saírem dele. Para quê: só para calcular o caminho de carro, a distância e o tempo até o sítio. Quem recebe: uma função do próprio site, hospedada na Netlify, repassa esse ponto arredondado e o ponto do sítio à Geoapify, o serviço que calcula a rota. A Geoapify não recebe o seu endereço IP nem nada que diga quem você é e, segundo a política dela, guarda os dados de cada pedido, em geral, por até 24 horas.',
+      },
+      {
+        p: 'O site não guarda a sua localização: ela não vai para cookies nem para o armazenamento do navegador, não é gravada em registros e não é enviada a ferramentas de análise. Ela fica só na memória da página e some quando você fecha ou recarrega.',
+      },
+      { h2: 'O mapa em 3D' },
+      {
+        p: 'O mapa só é carregado quando você pede um caminho. Nesse momento o seu navegador busca os pedaços do mapa na OpenFreeMap e os do relevo na Mapterhorn. Como em qualquer acesso na internet, esses dois serviços veem o seu endereço IP e quais pedaços foram pedidos, o que indica a região que aparece na sua tela. A OpenFreeMap informa que não guarda endereços IP nos registros de acesso; a Mapterhorn informa que guarda IP, navegador e endereço pedido por até 30 dias. Os dados do mapa são do OpenStreetMap.',
+      },
       { h2: 'Serviços de terceiros' },
       {
-        p: 'O mapa da seção "Como chegar" é do Google Maps e carrega dentro da página quando você chega perto dele; ao exibi-lo, o Google pode coletar dados conforme a política dele. Os botões de WhatsApp, Instagram e Google Maps só levam a esses serviços quando você clica, e cada um tem a sua própria política.',
+        p: 'O site não incorpora mapa nem conteúdo do Google. Os botões de WhatsApp, Instagram, Google Maps e Waze só levam a esses serviços quando você clica, e cada um tem a sua própria política.',
       },
       {
         ul: [
+          { text: 'Política de privacidade da Geoapify', href: 'https://www.geoapify.com/privacy-policy/' },
+          { text: 'Política de privacidade da OpenFreeMap', href: 'https://openfreemap.org/privacy/' },
+          { text: 'Política de privacidade da Mapterhorn', href: 'https://mapterhorn.com/privacy-policy/' },
           { text: 'Política de privacidade do Google', href: 'https://policies.google.com/privacy' },
+          { text: 'Política de privacidade do Waze', href: 'https://www.waze.com/legal/privacy' },
           { text: 'Política de privacidade do WhatsApp', href: 'https://www.whatsapp.com/legal/privacy-policy' },
           { text: 'Política de privacidade do Instagram', href: 'https://privacycenter.instagram.com/policy' },
           { text: 'Política de privacidade da Netlify', href: 'https://www.netlify.com/privacy/' },
@@ -118,7 +141,7 @@ export const pages: Page[] = [
       {
         p: `Pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode perguntar quais dados seus o sítio tem e pedir que sejam corrigidos ou apagados. O pedido é feito pelo WhatsApp ${site.phone}.`,
       },
-      { p: 'Última atualização: 8 de dezembro de 2026.' },
+      { p: 'Última atualização: 9 de dezembro de 2026.' },
     ],
   },
 ];
