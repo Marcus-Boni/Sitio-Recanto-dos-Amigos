@@ -4,6 +4,10 @@
 const whatsappNumber = '5527999279173';
 const whatsappLink = (text: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
 
+// O ponto do sítio. Fonte única: os links de mapa, o JSON-LD e o destino da rota saem daqui.
+const geo = { lat: -20.6176709, lng: -40.5817736 };
+const latLng = `${geo.lat},${geo.lng}`;
+
 export const site = {
   name: 'Sítio Recanto dos Amigos',
   shortName: 'Recanto dos Amigos',
@@ -18,7 +22,7 @@ export const site = {
     state: 'ES',
     postalCode: '29200-000',
   },
-  geo: { lat: -20.6176709, lng: -40.5817736 },
+  geo,
   phone: '(27) 99927-9173',
   phoneE164: '+5527999279173',
   phoneHref: 'tel:+5527999279173',
@@ -26,9 +30,20 @@ export const site = {
   whatsappLocation: whatsappLink('Olá! Vi o site e gostaria de receber a localização do Sítio Recanto dos Amigos.'),
   instagram: 'https://www.instagram.com/recan.todosamigos',
   googleReviews: 'https://g.co/kgs/vSM7BFt',
-  mapsLink: 'https://www.google.com/maps/search/?api=1&query=-20.6176709,-40.5817736',
-  mapsEmbed: 'https://www.google.com/maps?q=-20.6176709,-40.5817736&z=13&output=embed',
+  mapsLink: `https://www.google.com/maps/search/?api=1&query=${latLng}`,
+  // Rota de carro com o destino preenchido; a origem fica por conta do aplicativo.
+  mapsDirections: `https://www.google.com/maps/dir/?api=1&destination=${latLng}&travelmode=driving`,
+  wazeLink: `https://waze.com/ul?ll=${latLng}&navigate=yes`,
 } as const;
+
+// Pontos de partida prontos da prévia do caminho ("Como chegar"), para quem não quer ou não
+// consegue informar a localização. As rotas ficam em routes.json, geradas por `npm run routes`.
+export const departures = [
+  { id: 'vitoria', name: 'Vitória', detail: 'Centro', lat: -20.31962, lng: -40.33585 },
+  { id: 'vila-velha', name: 'Vila Velha', detail: 'Centro', lat: -20.33608, lng: -40.2931 },
+  { id: 'guarapari', name: 'Guarapari', detail: 'Centro', lat: -20.67188, lng: -40.49846 },
+  { id: 'aeroporto', name: 'Aeroporto de Vitória', detail: 'terminal de passageiros', lat: -20.26557, lng: -40.2824 },
+] as const;
 
 export const nav = [
   { href: '#dia', label: 'O dia' },

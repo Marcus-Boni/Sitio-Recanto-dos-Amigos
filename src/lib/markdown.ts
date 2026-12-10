@@ -2,6 +2,8 @@
 // Tudo sai de site.ts e pages.ts, os mesmos dados do HTML, para as duas versões não divergirem.
 import { activities, amenities, houseFeatures, modalities, reviews, site, unpublished } from '@/data/site';
 import { pages, type Block, type Item, type Page } from '@/data/pages';
+import { presets } from '@/data/routes';
+import { formatDuration, formatKm } from '@/lib/route';
 
 export const markdownResponse = (body: string) =>
   new Response(body, { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
@@ -16,6 +18,11 @@ const blocks = (body: Block[]) =>
   body.map((b) => ('h2' in b ? `## ${b.h2}` : 'p' in b ? b.p : list(b.ul))).join('\n\n');
 
 const address = `${site.address.street} (${site.address.reference.replace(/^P/, 'p')}), ${site.address.city}, ${site.address.state}, CEP ${site.address.postalCode}, Brasil`;
+
+// As mesmas distâncias do painel "Como chegar". Vazio enquanto routes.json não tiver rotas.
+const drives = presets.map(
+  (p) => `${p.name} (${p.detail}): ${formatKm(p.distanceKm)}, cerca de ${formatDuration(p.minutes)}`,
+);
 
 const links = (base: URL) =>
   [
@@ -57,9 +64,13 @@ ${reviews.map((r) => `> ${r.text}\n>\n> — ${r.name}, ${r.date.toLowerCase()}`)
 ## Onde fica
 
 ${address}. Coordenadas: ${site.geo.lat}, ${site.geo.lng}.
-
-- [Abrir no Google Maps](${site.mapsLink})
+${drives.length ? `\nDe carro, em estimativa sem trânsito:\n\n${drives.map((d) => `- ${d}`).join('\n')}\n` : ''}
+- [Ver o ponto no Google Maps](${site.mapsLink})
+- [Traçar a rota no Google Maps](${site.mapsDirections})
+- [Traçar a rota no Waze](${site.wazeLink})
 - [Pedir a localização pelo WhatsApp](${site.whatsappLocation})
+
+No site, a seção "Como chegar" mostra uma prévia do caminho de carro num mapa em 3D. A localização de quem visita só é usada se a pessoa tocar no botão, é arredondada e não fica guardada.
 
 ## Contato
 
@@ -119,6 +130,7 @@ In English: a countryside rental property ("sítio") in the rural area of Guarap
 - Consultar datas e valores: abra ${site.whatsapp} (a mensagem já vai preenchida) ou ligue ${site.phone}.
 - Pedir a localização exata: ${site.whatsappLocation}
 - Endereço: ${address}. Coordenadas ${site.geo.lat}, ${site.geo.lng}.
+- Traçar a rota de carro: Google Maps ${site.mapsDirections} ou Waze ${site.wazeLink}.${drives.length ? `\n- Distância de carro, em estimativa sem trânsito: ${drives.join('; ')}.` : ''}
 - Toda página do site responde em Markdown a pedidos com \`Accept: text/markdown\`, e cada uma tem uma cópia .md, listada abaixo.
 
 ## Páginas
