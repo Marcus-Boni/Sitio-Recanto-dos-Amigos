@@ -182,7 +182,7 @@ npm run dev      # http://localhost:4321
 | `npm run check` | Checagem de tipos do Astro |
 | `npm run build` | Gera o site estático em `dist/` |
 | `npm run preview` | Serve o build localmente |
-| `npm test` | Testes da rota e da função `/api/rota` (sem rede) |
+| `npm test` | Testes da rota, do analytics cookieless e das funções (sem rede) |
 | `npm run routes` | Regera as rotas dos pontos de partida prontos (pede `GEOAPIFY_API_KEY`) |
 
 <details>
@@ -205,9 +205,9 @@ src/
 └── styles/global.css   paleta, tipografia e tokens
 netlify/
 ├── edge-functions/     negociação Accept: text/markdown
-└── functions/rota.ts   POST /api/rota (proxy Geoapify)
+└── functions/          POST /api/rota, POST /api/analytics e /api/admin/*
 scripts/routes.mjs      gera rotas dos pontos de partida prontos
-tests/route.test.mjs    testes de rota e da função (sem rede)
+tests/                  testes de rota, analytics e funções (sem rede)
 docs/                   guias e as mídias deste README
 ```
 
@@ -250,6 +250,24 @@ $env:GEOAPIFY_API_KEY = 'sua-chave'; npm run routes
 ```
 
 O `astro dev` não aplica os cabeçalhos do `netlify.toml` nem roda a função: o CSP e a rota a partir da localização só se testam numa prévia de deploy da Netlify. Trocar de serviço de mapa exige liberar o host novo no CSP do `netlify.toml` e atualizar a página de Privacidade.
+
+## 📈 Analytics próprio sem cookies e painel `/admin`
+
+O site mede tráfego e conversões diretamente na própria Netlify, sem serviços externos, sem relaxar a CSP e sem precisar de banner de cookies:
+
+| Peça | Onde | O que faz |
+| :-- | :-- | :-- |
+| Coletor leve | `src/scripts/analytics.ts` | Envia pageviews, cliques em botões (WhatsApp por ponto/modalidade, galeria, mapa 3D, Maps, Waze, Instagram) e profundidade de leitura para `/api/analytics` via `sendBeacon`. Zero cookies, zero `localStorage`, zero fingerprinting. |
+| Coleta e privacidade | `netlify/functions/analytics.ts` | Filtra bots e acessos do próprio dono logado, lê cidade/estado de `context.geo` e conta visitantes únicos do dia via HMAC-SHA256 com sal aleatório que muda e é apagado todo dia (IP nunca é gravado). |
+| Armazenamento | `src/lib/analytics/store.ts` | Grava eventos imutáveis em **Netlify Blobs** (`sitio-analytics`) e compacta automaticamente dias fechados em `daily/YYYY-MM-DD.json`, removendo os eventos brutos e os sais antigos. |
+| Painel privado | `src/pages/admin.astro`, `netlify/functions/admin-*.ts` | Painel em `/admin/` (`noindex`, fora do `sitemap.xml` e `robots.txt`) protegido por cookie `HttpOnly; SameSite=Strict; Path=/api`, com gráficos, funil até o WhatsApp, origens/UTMs, gerador de links UTM e exportação CSV/JSON. |
+
+Para ativar o painel na Netlify, crie na aba **Project configuration → Environment variables** (escopo Functions):
+
+- `ANALYTICS_ADMIN_PASSWORD` *(obrigatória)* — senha forte para entrar em `/admin/`.
+- `ANALYTICS_SECRET` *(opcional)* — segredo aleatório (≥ 16 caracteres) usado para assinar os cookies de sessão; se omitida, uma chave dedicada é derivada de `ANALYTICS_ADMIN_PASSWORD`.
+
+Localmente, `npm run dev` oferece uma prévia com dados de exemplo em `http://localhost:4321/admin/`; para rodar as funções reais e os Blobs localmente, use `npx netlify dev`.
 
 ## 🤖 Buscadores e agentes de IA
 

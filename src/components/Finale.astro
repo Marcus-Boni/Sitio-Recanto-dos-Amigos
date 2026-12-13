@@ -8,9 +8,11 @@ import { pages } from '@/data/pages';
 import { cn } from '@/lib/utils';
 
 const contacts = [
-  { label: 'WhatsApp e telefone', value: site.phone, href: site.phoneHref },
-  { label: 'Instagram', value: '@recan.todosamigos', href: site.instagram },
-];
+  { label: 'WhatsApp e telefone', value: site.phone, href: site.phoneHref, track: 'phone_click' },
+  { label: 'Instagram', value: '@recan.todosamigos', href: site.instagram, track: 'instagram_click' },
+] as const;
+
+const modalityPlaces = ['modality_day_use', 'modality_pernoite', 'modality_eventos'] as const;
 ---
 
 <footer data-ground="night" class="relative overflow-clip pt-28 lg:pt-44" data-finale>
@@ -27,6 +29,8 @@ const contacts = [
           href={site.whatsapp}
           target="_blank"
           rel="noopener"
+          data-track="whatsapp_click"
+          data-track-place="finale"
           class={cn(buttonVariants({ variant: 'coral', size: 'xl' }), 'h-16 px-9 text-lg lg:h-20 lg:px-12 lg:text-xl')}
         >
           <MessageCircle aria-hidden="true" />
@@ -41,7 +45,14 @@ const contacts = [
         modalities.map((m, i) => (
           <li class="relative" data-way>
             <i class="absolute inset-x-0 top-0 h-px origin-left bg-rule" aria-hidden="true" data-way-rule />
-            <a href={m.whatsapp} target="_blank" rel="noopener" class="way btn-rise">
+            <a
+              href={m.whatsapp}
+              target="_blank"
+              rel="noopener"
+              data-track="whatsapp_click"
+              data-track-place={modalityPlaces[i] ?? 'finale'}
+              class="way btn-rise"
+            >
               <span class="way-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <span class="overflow-clip">
                 <span class="way-name" data-way-name>{m.name}</span>
@@ -65,6 +76,8 @@ const contacts = [
                 href={contact.href}
                 target={contact.href.startsWith('http') ? '_blank' : undefined}
                 rel={contact.href.startsWith('http') ? 'noopener' : undefined}
+                data-track={contact.track}
+                data-track-place="finale"
                 class="link-draw font-display text-[clamp(1rem,0.9vw+0.8rem,1.5rem)] break-all"
               >
                 {contact.value}
@@ -104,6 +117,8 @@ const contacts = [
   target="_blank"
   rel="noopener"
   data-float
+  data-track="whatsapp_click"
+  data-track-place="float"
   class="fixed inset-x-4 bottom-4 z-40 flex h-14 translate-y-[160%] items-center justify-center gap-2.5 rounded-full bg-coral text-[1.0625rem] font-semibold text-ink shadow-[0_14px_34px_-12px_rgb(11_37_25/0.55)] ring-2 ring-cream transition-transform duration-700 focus-visible:outline-ink focus-visible:outline-offset-2 ease-out-expo data-[on]:translate-y-0 sm:hidden"
 >
   <MessageCircle className="size-5" aria-hidden="true" />

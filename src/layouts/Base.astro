@@ -17,8 +17,12 @@ interface Props {
   crumb?: string;
   /** Cópia em Markdown da página, para agentes (ex.: /index.md). */
   markdown?: string;
-  /** Páginas que não devem ir para o buscador (ex.: 404). */
+  /** Páginas que não devem ir para o buscador (ex.: 404, admin). */
   noindex?: boolean;
+  /** Desliga a coleta de analytics na página (ex.: /admin). */
+  track?: boolean;
+  /** Caminho normalizado enviado ao analytics (ex.: /404). */
+  analyticsPath?: string;
 }
 const {
   title = site.title,
@@ -27,6 +31,8 @@ const {
   crumb,
   markdown,
   noindex = false,
+  track = true,
+  analyticsPath,
 } = Astro.props;
 
 // `site` vem do astro.config: canonical, og:url e JSON-LD sempre apontam para o domínio oficial.
@@ -103,13 +109,17 @@ const graph = [
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html
+  lang="pt-BR"
+  data-analytics-disabled={!track ? 'true' : undefined}
+  data-analytics-path={analyticsPath}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'max-image-preview:large'} />
     <meta name="theme-color" content="#FAF3E3" />
     {/* As cores de cada seção são do sítio: o modo escuro forçado do navegador não as inverte. */}
     <meta name="color-scheme" content="only light" />
@@ -147,5 +157,9 @@ const graph = [
       Pular para o conteúdo
     </a>
     <slot />
+    <script>
+      import { initAnalytics } from '@/scripts/analytics';
+      initAnalytics();
+    </script>
   </body>
 </html>

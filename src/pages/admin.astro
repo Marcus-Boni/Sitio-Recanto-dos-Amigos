@@ -1,0 +1,16 @@
+---
+// Painel administrativo de tráfego (/admin/): fora de buscadores, fora do sitemap/llms.txt
+// e sem coleta de analytics. Os dados vêm protegidos por cookie HttpOnly em /api/admin/stats.
+import Base from '@/layouts/Base.astro';
+import AdminDashboard from '@/components/admin/AdminDashboard';
+import { site } from '@/data/site';
+---
+
+<Base
+  title={`Painel de tráfego | ${site.name}`}
+  description="Painel privado de estatísticas anônimas do Sítio Recanto dos Amigos."
+  noindex
+  track={false}
+>
+  <AdminDashboard client:load />
+</Base>

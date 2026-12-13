@@ -18,5 +18,7 @@ User-agent: Applebot-Extended
 User-agent: CCBot
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 
 Sitemap: https://sitiorecantodosamigos.com.br/sitemap.xml

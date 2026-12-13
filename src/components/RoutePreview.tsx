@@ -10,6 +10,7 @@ import { ArrowUpRight, LoaderCircle, LocateFixed, Play } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import type { Preset, StoredRoute } from '@/data/routes';
 import { formatDuration, formatKm, roundCoord, type Route } from '@/lib/route';
+import { trackEvent } from '@/scripts/analytics';
 
 const RouteFlight = lazy(() => import('./RouteFlight'));
 
@@ -80,6 +81,7 @@ export default function RoutePreview({ place, destination, presets, links, child
 
   function locate() {
     if (!('geolocation' in navigator)) return setStatus('unavailable');
+    trackEvent('route_gps', 'request');
     setStatus('locating');
     // Navegadores embutidos (Instagram, WhatsApp) às vezes nunca respondem: aos 20 s a tela
     // oferece o outro caminho. Resposta que chegue depois ainda vale: a pessoa pode só ter
@@ -96,14 +98,17 @@ export default function RoutePreview({ place, destination, presets, links, child
             body: JSON.stringify({ lat: roundCoord(coords.latitude), lng: roundCoord(coords.longitude) }),
           });
           if (!response.ok) throw new Error(String(response.status));
+          trackEvent('route_gps', 'success');
           show('me', 'sua localização, arredondada', (await response.json()) as Route);
         } catch {
+          trackEvent('route_gps', 'failed');
           setStatus('failed');
         }
       },
       (error) => {
         clearTimeout(timer);
         if (error.code === error.PERMISSION_DENIED) setDenied(true);
+        trackEvent('route_gps', error.code === error.PERMISSION_DENIED ? 'denied' : 'unavailable');
         setStatus(error.code === error.PERMISSION_DENIED ? 'denied' : 'unavailable');
       },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 },
@@ -111,6 +116,7 @@ export default function RoutePreview({ place, destination, presets, links, child
   }
 
   async function pick(preset: Preset) {
+    trackEvent('route_preset', preset.id);
     setStatus('routing');
     try {
       // As linhas das rotas prontas só são baixadas aqui, no clique.
@@ -212,7 +218,14 @@ export default function RoutePreview({ place, destination, presets, links, child
                 <p className="mt-3 border-l-2 border-emph pl-3">
                   O mapa só conhece a estrada até uns {Math.round(trip.route.gapMeters / 10) * 10} m do sítio. Para o
                   trecho final,{' '}
-                  <a href={links.whatsapp} target="_blank" rel="noopener" className="font-semibold underline">
+                  <a
+                    href={links.whatsapp}
+                    target="_blank"
+                    rel="noopener"
+                    data-track="whatsapp_click"
+                    data-track-place="route_gap"
+                    className="font-semibold underline"
+                  >
                     peça a localização pelo WhatsApp
                   </a>
                   .
@@ -284,11 +297,25 @@ export default function RoutePreview({ place, destination, presets, links, child
           Para dirigir, use o aplicativo: o mapa do site é só uma prévia.
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
-          <a href={links.maps} target="_blank" rel="noopener" className={buttonVariants({ variant: 'line', size: 'pill' })}>
+          <a
+            href={links.maps}
+            target="_blank"
+            rel="noopener"
+            data-track="maps_click"
+            data-track-place="route_panel"
+            className={buttonVariants({ variant: 'line', size: 'pill' })}
+          >
             Abrir no Google Maps
             <ArrowUpRight data-arrow aria-hidden />
           </a>
-          <a href={links.waze} target="_blank" rel="noopener" className={buttonVariants({ variant: 'line', size: 'pill' })}>
+          <a
+            href={links.waze}
+            target="_blank"
+            rel="noopener"
+            data-track="waze_click"
+            data-track-place="route_panel"
+            className={buttonVariants({ variant: 'line', size: 'pill' })}
+          >
             Abrir no Waze
             <ArrowUpRight data-arrow aria-hidden />
           </a>
