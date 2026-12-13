@@ -260,7 +260,8 @@ O site mede tráfego e conversões diretamente na própria Netlify, sem serviço
 | Coletor leve | `src/scripts/analytics.ts` | Envia pageviews, cliques em botões (WhatsApp por ponto/modalidade, galeria, mapa 3D, Maps, Waze, Instagram) e profundidade de leitura para `/api/analytics` via `sendBeacon`. Zero cookies, zero `localStorage`, zero fingerprinting. |
 | Coleta e privacidade | `netlify/functions/analytics.ts` | Filtra bots e acessos do próprio dono logado, lê cidade/estado de `context.geo` e conta visitantes únicos do dia via HMAC-SHA256 com sal aleatório que muda e é apagado todo dia (IP nunca é gravado). |
 | Armazenamento | `src/lib/analytics/store.ts` | Grava eventos imutáveis em **Netlify Blobs** (`sitio-analytics`) e compacta automaticamente dias fechados em `daily/YYYY-MM-DD.json`, removendo os eventos brutos e os sais antigos. |
-| Painel privado | `src/pages/admin.astro`, `netlify/functions/admin-*.ts` | Painel em `/admin/` (`noindex`, fora do `sitemap.xml` e `robots.txt`) protegido por cookie `HttpOnly; SameSite=Strict; Path=/api`, com gráficos, funil até o WhatsApp, origens/UTMs, gerador de links UTM e exportação CSV/JSON. |
+| Painel privado | `src/pages/admin.astro`, `netlify/functions/admin-*.ts` | Painel em `/admin/` (`noindex`, fora do `sitemap.xml` e `robots.txt`) protegido por cookie `HttpOnly; SameSite=Strict; Path=/api`, com gráficos, funil até o WhatsApp, origens/UTMs, gerador de links curtos e exportação CSV/JSON. |
+| Links curtos próprios | `netlify/functions/shortlink.ts`, `src/lib/analytics/links.ts` | Redireciona `/r/<apelido>` (ex.: `/r/bio`, `/r/wpp`) para a página interna com os parâmetros UTM, e o coletor limpa os `utm_*` da barra de endereço logo após a leitura. |
 
 Para ativar o painel na Netlify, crie na aba **Project configuration → Environment variables** (escopo Functions):
 
