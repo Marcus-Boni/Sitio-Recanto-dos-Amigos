@@ -29,8 +29,11 @@ import {
   MemoryBlobStore,
 } from '../src/lib/analytics/store.ts';
 import { handleAdminAuthRequest } from '../netlify/functions/admin-auth.ts';
+import { handleAdminLinksRequest } from '../netlify/functions/admin-links.ts';
 import { handleAdminStatsRequest } from '../netlify/functions/admin-stats.ts';
 import { handleAnalyticsRequest } from '../netlify/functions/analytics.ts';
+import { handleShortLinkRequest } from '../netlify/functions/shortlink.ts';
+import { sanitizeShortLinkInput, sanitizeSlug } from '../src/lib/analytics/links.ts';
 
 const prevNetlify = globalThis.Netlify;
 afterEach(() => {
@@ -392,4 +395,140 @@ test('aggregateRawEvents conta perfis de origem/dispositivo uma única vez por v
   assert.equal(summary.devices.mobile, 1);
   assert.equal(summary.whatsappClicks, 1);
   assert.equal(summary.whatsappPlaces.pagina_sobre, 1);
+});
+
+/* -------------------------------------------------------------------------- */
+/* Links curtos próprios (/r/:slug e /api/admin/links)                        */
+/* -------------------------------------------------------------------------- */
+
+test('valida slugs de links curtos e bloqueia destinos externos (sem open redirect)', () => {
+  assert.equal(sanitizeSlug('Bio do IG!'), 'bio-do-ig');
+  assert.equal(sanitizeSlug('a'), null);
+  assert.equal(sanitizeSlug('../admin'), 'admin');
+
+  const ok = sanitizeShortLinkInput({
+    slug: 'bio',
+    target: '/sobre',
+    source: 'Instagram',
+    medium: 'bio',
+    campaign: 'perfil oficial',
+  });
+  assert.ok('link' in ok);
+  assert.equal(ok.link.slug, 'bio');
+  assert.equal(ok.link.target, '/sobre/');
+  assert.equal(ok.link.source, 'instagram');
+  assert.equal(ok.link.campaign, 'perfil_oficial');
+
+  const openRedirect = sanitizeShortLinkInput({
+    slug: 'evil',
+    target: 'https://malicioso.example/',
+    source: 'instagram',
+  });
+  assert.ok('error' in openRedirect);
+
+  const adminTarget = sanitizeShortLinkInput({
+    slug: 'adm',
+    target: '/admin/',
+    source: 'instagram',
+  });
+  assert.ok('error' in adminTarget);
+});
+
+test('CRUD autenticado de links curtos e redirecionamento /r/:slug com fallback seguro', async () => {
+  const store = new MemoryBlobStore();
+  const nowMs = Date.UTC(2026, 11, 13, 20, 0, 0);
+  setEnv({ ANALYTICS_ADMIN_PASSWORD: 'senha-forte-links' });
+
+  // Sem login -> 401
+  const unauth = await handleAdminLinksRequest(
+    new Request('https://sitiorecantodosamigos.com.br/api/admin/links', { method: 'GET' }),
+    store,
+    nowMs,
+  );
+  assert.equal(unauth.status, 401);
+
+  // Autentica
+  const login = await handleAdminAuthRequest(
+    new Request('https://sitiorecantodosamigos.com.br/api/admin/auth', {
+      method: 'POST',
+      headers: { origin: 'https://sitiorecantodosamigos.com.br', 'content-type': 'application/json' },
+      body: JSON.stringify({ password: 'senha-forte-links' }),
+    }),
+    nowMs,
+  );
+  const cookiePair = (login.headers.get('set-cookie') ?? '').split(';')[0];
+
+  // Cria link curto /r/bio
+  const created = await handleAdminLinksRequest(
+    new Request('https://sitiorecantodosamigos.com.br/api/admin/links', {
+      method: 'POST',
+      headers: {
+        origin: 'https://sitiorecantodosamigos.com.br',
+        'content-type': 'application/json',
+        cookie: cookiePair,
+      },
+      body: JSON.stringify({
+        slug: 'bio',
+        target: '/',
+        source: 'instagram',
+        medium: 'bio',
+        campaign: 'perfil_oficial',
+      }),
+    }),
+    store,
+    nowMs,
+  );
+  assert.equal(created.status, 200);
+
+  // Lista links curtos
+  const listed = await handleAdminLinksRequest(
+    new Request('https://sitiorecantodosamigos.com.br/api/admin/links', {
+      method: 'GET',
+      headers: { cookie: cookiePair },
+    }),
+    store,
+    nowMs,
+  );
+  assert.equal(listed.status, 200);
+  const { links } = await listed.json();
+  assert.equal(links.length, 1);
+  assert.equal(links[0].slug, 'bio');
+
+  // Redirecionamento público /r/bio -> 302 com UTM e noindex/no-store
+  const hit = await handleShortLinkRequest(
+    new Request('https://sitiorecantodosamigos.com.br/r/bio', { method: 'GET' }),
+    store,
+  );
+  assert.equal(hit.status, 302);
+  assert.equal(
+    hit.headers.get('location'),
+    'https://sitiorecantodosamigos.com.br/?utm_source=instagram&utm_medium=bio&utm_campaign=perfil_oficial',
+  );
+  assert.equal(hit.headers.get('cache-control'), 'no-store');
+  assert.equal(hit.headers.get('x-robots-tag'), 'noindex, nofollow');
+
+  // Slug inexistente cai com segurança para a home (nunca 404 morto)
+  const missing = await handleShortLinkRequest(
+    new Request('https://sitiorecantodosamigos.com.br/r/nao-existe', { method: 'GET' }),
+    store,
+  );
+  assert.equal(missing.status, 302);
+  assert.equal(missing.headers.get('location'), 'https://sitiorecantodosamigos.com.br/');
+
+  // Exclusão autenticada remove o link
+  const removed = await handleAdminLinksRequest(
+    new Request('https://sitiorecantodosamigos.com.br/api/admin/links?slug=bio', {
+      method: 'DELETE',
+      headers: { origin: 'https://sitiorecantodosamigos.com.br', cookie: cookiePair },
+    }),
+    store,
+    nowMs,
+  );
+  assert.equal(removed.status, 200);
+
+  const afterDelete = await handleShortLinkRequest(
+    new Request('https://sitiorecantodosamigos.com.br/r/bio', { method: 'GET' }),
+    store,
+  );
+  assert.equal(afterDelete.headers.get('location'), 'https://sitiorecantodosamigos.com.br/');
 });

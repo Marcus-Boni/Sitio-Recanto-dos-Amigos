@@ -776,7 +776,7 @@ export default function AdminDashboard() {
               </section>
 
               <div className="flex flex-col gap-6 lg:col-span-6">
-                <UtmBuilder />
+                <UtmBuilder demoMode={demoMode} />
 
                 <aside className="rounded-2xl border border-rule bg-sand/55 p-5 text-xs leading-relaxed text-ink-soft">
                   <p className="font-semibold text-ink">Privacidade aplicada por arquitetura (LGPD)</p>

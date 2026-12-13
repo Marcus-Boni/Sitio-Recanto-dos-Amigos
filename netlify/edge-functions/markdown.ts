@@ -53,7 +53,7 @@ export default async (request: Request, context: Context) => {
 
 export const config = {
   path: '/*',
-  // Arquivos (com extensão), build, painel admin e API ficam de fora: só páginas públicas passam aqui.
-  excludedPath: ['/*.*', '/_astro/*', '/admin', '/admin/*', '/api/*'],
+  // Arquivos (com extensão), build, painel admin, links curtos e API ficam de fora: só páginas públicas passam aqui.
+  excludedPath: ['/*.*', '/_astro/*', '/admin', '/admin/*', '/api/*', '/r/*'],
   header: { accept: 'text/markdown' },
 };

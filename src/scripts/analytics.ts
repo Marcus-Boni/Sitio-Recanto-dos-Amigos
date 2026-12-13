@@ -59,12 +59,30 @@ export function trackEvent(name: TrackEventName, place?: string): void {
   });
 }
 
-function readUtm(): Record<string, string> | undefined {
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const;
+
+function readAndCleanUtm(): Record<string, string> | undefined {
   try {
     const params = new URLSearchParams(window.location.search);
     const source = params.get('utm_source')?.trim();
     const medium = params.get('utm_medium')?.trim();
     const campaign = params.get('utm_campaign')?.trim();
+
+    let hadUtm = false;
+    for (const key of UTM_KEYS) {
+      if (params.has(key)) {
+        params.delete(key);
+        hadUtm = true;
+      }
+    }
+
+    // Limpa os parâmetros UTM da barra de endereço mantendo o resto da URL e o hash.
+    if (hadUtm && typeof window.history?.replaceState === 'function') {
+      const qs = params.toString();
+      const cleanUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+      window.history.replaceState(window.history.state, '', cleanUrl);
+    }
+
     if (!source && !medium && !campaign) return undefined;
     return {
       ...(source ? { source } : {}),
@@ -103,13 +121,15 @@ export function initAnalytics(): void {
   if (initialized || isDisabled()) return;
   initialized = true;
 
+  // Lê os UTMs na carga imediata e já limpa a barra de endereço antes do envio ocioso.
+  const initialUtm = readAndCleanUtm();
+
   const sendPageview = () => {
-    const utm = readUtm();
     send({
       k: 'pv',
       p: currentPath(),
       ref: document.referrer || undefined,
-      ...(utm ? { utm } : {}),
+      ...(initialUtm ? { utm: initialUtm } : {}),
       vw: window.innerWidth,
     });
   };
