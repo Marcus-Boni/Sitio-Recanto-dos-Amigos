@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { trackEvent } from '@/scripts/analytics';
 
 export interface LightboxItem {
   src: string;
@@ -24,7 +25,9 @@ export default function Lightbox({ items }: { items: LightboxItem[] }) {
       if (!trigger) return;
       opener.current = trigger;
       setDirection(1);
-      setIndex(Number(trigger.dataset.galleryItem));
+      const photoIndex = Number(trigger.dataset.galleryItem);
+      setIndex(photoIndex);
+      if (Number.isFinite(photoIndex)) trackEvent('gallery_open', String(photoIndex + 1));
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);

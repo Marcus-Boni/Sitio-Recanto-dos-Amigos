@@ -70,7 +70,14 @@ const footerLinks = [{ href: '/', label: 'Início' }, ...pages.map((p) => ({ hre
             Datas e valores a gente combina pelo WhatsApp. É só chamar e dizer quando a turma quer vir.
           </p>
         </div>
-        <a href={site.whatsapp} target="_blank" rel="noopener" class={buttonVariants({ variant: 'coral', size: 'xl' })}>
+        <a
+          href={site.whatsapp}
+          target="_blank"
+          rel="noopener"
+          data-track="whatsapp_click"
+          data-track-place={`pagina_${page.slug}`}
+          class={buttonVariants({ variant: 'coral', size: 'xl' })}
+        >
           <MessageCircle aria-hidden="true" />
           Chamar no WhatsApp
           <ArrowUpRight data-arrow aria-hidden="true" />

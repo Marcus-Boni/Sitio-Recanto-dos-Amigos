@@ -8,7 +8,7 @@ import { site } from '@/data/site';
 import riachoNoite from '@/assets/photos/riacho-noite.jpg';
 ---
 
-<Base title={`Página não encontrada | ${site.name}`} noindex>
+<Base title={`Página não encontrada | ${site.name}`} noindex analyticsPath="/404">
   <main id="conteudo" data-ground="night" class="lost">
     <div class="lost-media">
       <Photo
@@ -32,7 +32,14 @@ import riachoNoite from '@/assets/photos/riacho-noite.jpg';
             <ArrowLeft aria-hidden="true" />
             Voltar para o sítio
           </a>
-          <a href={site.whatsapp} target="_blank" rel="noopener" class={buttonVariants({ variant: 'line', size: 'xl' })}>
+          <a
+            href={site.whatsapp}
+            target="_blank"
+            rel="noopener"
+            data-track="whatsapp_click"
+            data-track-place="pagina_404"
+            class={buttonVariants({ variant: 'line', size: 'xl' })}
+          >
             <MessageCircle aria-hidden="true" />
             Chamar no WhatsApp
           </a>

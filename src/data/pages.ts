@@ -95,10 +95,23 @@ export const pages: Page[] = [
     nav: 'Privacidade',
     title: `Política de privacidade | ${site.name}`,
     description:
-      'Como o site do Sítio Recanto dos Amigos trata dados: sem formulário, sem cadastro, sem cookies próprios e sem ferramentas de rastreamento. A localização só é usada se você pedir o caminho até o sítio.',
+      'Como o site do Sítio Recanto dos Amigos trata dados: sem formulário, sem cadastro, sem cookies para visitantes e sem rastreadores de terceiros. Estatísticas anônimas e agregadas rodam no próprio site.',
     heading: 'Política de privacidade',
-    lede: 'Este site só apresenta o sítio. Ele não tem formulário, cadastro, login nem pagamento, e não usa cookies próprios, ferramentas de análise ou anúncios. O único dado pessoal que ele pode pedir é a sua localização, e só se você tocar no botão que mostra o caminho até o sítio.',
+    lede: 'Este site só apresenta o sítio. Ele não tem formulário, cadastro nem pagamento, não coloca cookies nem grava nada no navegador de quem visita, não exibe anúncios e não envia dados para ferramentas de rastreamento de terceiros. Medimos apenas estatísticas anônimas e agregadas de acesso no próprio site, e a sua localização exata só é pedida se você tocar no botão que mostra o caminho até o sítio.',
     body: [
+      { h2: 'Estatísticas anônimas de acesso' },
+      {
+        p: 'Para saber quantas pessoas visitam o site, de onde chegam e quais botões levam à conversa no WhatsApp, o site registra estatísticas agregadas diretamente na própria hospedagem (Netlify), sem enviar nada para Google, Meta ou empresas de publicidade.',
+      },
+      {
+        p: 'O que é contado: a página acessada, o site ou campanha que trouxe você até aqui, o tipo de aparelho, navegador e sistema, a cidade, o estado e o país aproximados (informados pela própria rede da Netlify), o tempo ativo na página, até que seção houve leitura e cliques em botões como WhatsApp, galeria de fotos e prévia de rota.',
+      },
+      {
+        p: 'O que não é usado nem guardado: nenhum cookie, nenhum armazenamento do navegador (como localStorage), nenhuma impressão digital persistente do aparelho (fingerprinting) e nenhum endereço IP armazenado. Para contar visitantes únicos por dia sem cookies, o servidor gera um código criptográfico irreversível em memória com uma chave aleatória que muda e é apagada todo dia. Depois que o dia fecha, ficam apenas os totais somados — não é possível identificar uma pessoa nem reconhecê-la em outro dia.',
+      },
+      {
+        p: 'A área restrita de administração (/admin), usada apenas pelo responsável pelo sítio para consultar esses totais, utiliza um único cookie técnico de autenticação, nunca emitido para quem visita o site.',
+      },
       { h2: 'O que a hospedagem registra' },
       {
         p: 'O site é hospedado na Netlify. Como todo servidor, ela registra dados técnicos de cada acesso, como endereço IP, navegador e página pedida, para entregar o site e protegê-lo contra abuso. Esses registros seguem a política de privacidade da Netlify.',
@@ -141,7 +154,7 @@ export const pages: Page[] = [
       {
         p: `Pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode perguntar quais dados seus o sítio tem e pedir que sejam corrigidos ou apagados. O pedido é feito pelo WhatsApp ${site.phone}.`,
       },
-      { p: 'Última atualização: 9 de dezembro de 2026.' },
+      { p: 'Última atualização: 13 de dezembro de 2026.' },
     ],
   },
 ];

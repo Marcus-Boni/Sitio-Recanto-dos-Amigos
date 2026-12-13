@@ -23,7 +23,14 @@ import casaFrente from '@/assets/photos/casa-frente.jpg';
         </span>
       </address>
       <div class="mt-9" data-rise="0.2">
-        <a href={site.whatsappLocation} target="_blank" rel="noopener" class={buttonVariants({ variant: 'cta', size: 'xl' })}>
+        <a
+          href={site.whatsappLocation}
+          target="_blank"
+          rel="noopener"
+          data-track="whatsapp_click"
+          data-track-place="location"
+          class={buttonVariants({ variant: 'cta', size: 'xl' })}
+        >
           <MessageCircle aria-hidden="true" />
           Pedir a localização
         </a>

@@ -112,6 +112,8 @@ const sizes = {
               href={site.whatsapp}
               target="_blank"
               rel="noopener"
+              data-track="whatsapp_click"
+              data-track-place="hero"
               class={buttonVariants({ variant: 'cta', size: 'xl' })}
             >
               <MessageCircle aria-hidden="true" />
@@ -163,7 +165,14 @@ const sizes = {
               {c.frame === 'full' && (
                 // O <p> é quem o GSAP anima: a transição CSS do botão brigaria com o tween.
                 <p class="mt-6 lg:mt-8">
-                  <a href={site.whatsapp} target="_blank" rel="noopener" class={buttonVariants({ variant: 'coral', size: 'xl' })}>
+                  <a
+                    href={site.whatsapp}
+                    target="_blank"
+                    rel="noopener"
+                    data-track="whatsapp_click"
+                    data-track-place="day_night"
+                    class={buttonVariants({ variant: 'coral', size: 'xl' })}
+                  >
                     Quero um dia assim
                     <ArrowUpRight data-arrow aria-hidden="true" />
                   </a>

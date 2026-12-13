@@ -45,11 +45,23 @@ export default function MobileNav() {
           </ul>
         </nav>
         <div className="mt-auto grid gap-4 pt-10">
-          <a href={site.whatsapp} target="_blank" rel="noopener" className={buttonVariants({ variant: 'cta', size: 'xl' })}>
+          <a
+            href={site.whatsapp}
+            target="_blank"
+            rel="noopener"
+            data-track="whatsapp_click"
+            data-track-place="mobile_nav"
+            className={buttonVariants({ variant: 'cta', size: 'xl' })}
+          >
             <MessageCircle aria-hidden="true" />
             Consultar datas
           </a>
-          <a href={site.phoneHref} className="text-center text-base font-medium text-on-ground-soft">
+          <a
+            href={site.phoneHref}
+            data-track="phone_click"
+            data-track-place="mobile_nav"
+            className="text-center text-base font-medium text-on-ground-soft"
+          >
             {site.phone}
           </a>
         </div>
